@@ -7,8 +7,3 @@ class MainWindow(QMainWindow):
 
         self.setWindowTitle("CastMate")
         self.resize(1000, 700)
-
-        label = QLabel("Welcome to CastMate!")
-        label.setStyleSheet("font-size: 24px; padding: 20px;")
-
-        self.setCentralWidget(label)
