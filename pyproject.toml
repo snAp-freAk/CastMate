@@ -1,0 +1,44 @@
+
+[project]
+name = "castmate"
+version = "0.1.0"
+description = "CastMate desktop application"
+authors = [
+    { name = "CastMate Contributors" }
+]
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "PyQt6>=6.8,<7.0"
+]
+
+[tool.poetry]
+packages = [{ include = "castmate", from = "src" }]
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3"
+pytest-qt = "^4.4"
+ruff = "^0.11"
+pre-commit = "^4.2"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-v"
+
+[tool.ruff]
+line-length = 88
+target-version = "py314"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+[build-system]
+requires = ["poetry-core>=2.0.0"]
+build-backend = "poetry.core.masonry.api"

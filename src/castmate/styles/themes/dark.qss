@@ -1,0 +1,11 @@
+/* Global application */
+QWidget {
+    background-color: $dark_9;
+    color: white;
+}
+
+QPushButton {
+    background-color: $highlight;
+    border-radius: 6px;
+    padding: 8px 16px;
+}
