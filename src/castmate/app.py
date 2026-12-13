@@ -1,15 +1,12 @@
 import sys
-
 from importlib.resources import files
-from castmate.styles.palette import COLORS
 from string import Template
 
-from PyQt6.QtWidgets import QApplication
 from PyQt6.QtGui import QFont
+from PyQt6.QtWidgets import QApplication
 
+from castmate.styles.palette import COLORS
 from castmate.ui.main_window import MainWindow
-
-
 
 
 def load_stylesheet(theme: str = "dark") -> str:

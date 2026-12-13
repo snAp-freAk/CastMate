@@ -1,4 +1,4 @@
-from PyQt6.QtWidgets import QLabel, QMainWindow
+from PyQt6.QtWidgets import QMainWindow
 
 
 class MainWindow(QMainWindow):
