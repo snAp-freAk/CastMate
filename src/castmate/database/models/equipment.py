@@ -19,7 +19,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from castmate.database.base import Base
 
 if TYPE_CHECKING:
-    pass
+    from castmate.database.models.fishing_catch import (
+        FishingCatchEquipment,
+    )
 
 
 class Equipment(Base):
@@ -93,6 +95,11 @@ class Equipment(Base):
         back_populates="equipment",
         cascade="all, delete-orphan",
         uselist=False,
+    )
+
+    catch_links: Mapped[list[FishingCatchEquipment]] = relationship(
+        back_populates="equipment",
+        passive_deletes="all",
     )
 
     def __repr__(self) -> str:

@@ -4,8 +4,15 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from castmate.database.models import FishingCatch, FishingSpot, FishingTrip
+from castmate.database.models import (
+    Equipment,
+    FishingCatch,
+    FishingCatchEquipment,
+    FishingSpot,
+    FishingTrip,
+)
 from castmate.database.repositories import (
+    EquipmentRepository,
     FishingCatchRepository,
     FishingSpotRepository,
     FishingTripRepository,
@@ -46,6 +53,19 @@ def create_catch(
         fishing_spot_id=spot_id,
         species=species,
         caught_at=caught_at or datetime(2026, 6, 15, 8, 30, tzinfo=UTC),
+    )
+
+
+def create_equipment(
+    session: Session,
+    name: str = "Test Rod",
+    category: str = "rod",
+) -> Equipment:
+    repository = EquipmentRepository(session)
+
+    return repository.create(
+        name=name,
+        category=category,
     )
 
 
@@ -305,3 +325,216 @@ def test_rollback_catch_creation(db_session: Session) -> None:
     db_session.rollback()
 
     assert repository.get_by_id(catch_id) is None
+
+
+def test_add_equipment_to_catch(db_session: Session) -> None:
+    trip, spot = create_trip_with_spot(db_session)
+    fishing_catch = create_catch(db_session, trip.id, spot.id)
+    equipment = create_equipment(db_session)
+
+    repository = FishingCatchRepository(db_session)
+
+    link = repository.add_equipment(
+        fishing_catch.id,
+        equipment.id,
+    )
+
+    assert link.fishing_catch_id == fishing_catch.id
+    assert link.equipment_id == equipment.id
+
+
+def test_add_multiple_equipment_items_to_catch(
+    db_session: Session,
+) -> None:
+    trip, spot = create_trip_with_spot(db_session)
+    fishing_catch = create_catch(db_session, trip.id, spot.id)
+
+    rod = create_equipment(db_session, "Fishing Rod", "rod")
+    reel = create_equipment(db_session, "Fishing Reel", "reel")
+    lure = create_equipment(db_session, "Fishing Lure", "lure")
+
+    repository = FishingCatchRepository(db_session)
+
+    repository.add_equipment(fishing_catch.id, rod.id)
+    repository.add_equipment(fishing_catch.id, reel.id)
+    repository.add_equipment(fishing_catch.id, lure.id)
+
+    links = (
+        db_session.query(FishingCatchEquipment)
+        .filter_by(
+            fishing_catch_id=fishing_catch.id,
+        )
+        .all()
+    )
+
+    assert len(links) == 3
+    assert {link.equipment_id for link in links} == {
+        rod.id,
+        reel.id,
+        lure.id,
+    }
+
+
+def test_add_equipment_rejects_duplicate_assignment(
+    db_session: Session,
+) -> None:
+    trip, spot = create_trip_with_spot(db_session)
+    fishing_catch = create_catch(db_session, trip.id, spot.id)
+    equipment = create_equipment(db_session)
+
+    repository = FishingCatchRepository(db_session)
+
+    repository.add_equipment(fishing_catch.id, equipment.id)
+
+    with pytest.raises(ValueError, match="already assigned"):
+        repository.add_equipment(fishing_catch.id, equipment.id)
+
+
+def test_add_equipment_rejects_nonexistent_catch(
+    db_session: Session,
+) -> None:
+    equipment = create_equipment(db_session)
+    repository = FishingCatchRepository(db_session)
+
+    with pytest.raises(ValueError, match="does not exist"):
+        repository.add_equipment(999, equipment.id)
+
+
+def test_add_equipment_rejects_nonexistent_equipment(
+    db_session: Session,
+) -> None:
+    trip, spot = create_trip_with_spot(db_session)
+    fishing_catch = create_catch(db_session, trip.id, spot.id)
+    repository = FishingCatchRepository(db_session)
+
+    with pytest.raises(ValueError, match="does not exist"):
+        repository.add_equipment(fishing_catch.id, 999)
+
+
+def test_remove_equipment_from_catch(db_session: Session) -> None:
+    trip, spot = create_trip_with_spot(db_session)
+    fishing_catch = create_catch(db_session, trip.id, spot.id)
+    equipment = create_equipment(db_session)
+
+    repository = FishingCatchRepository(db_session)
+
+    repository.add_equipment(fishing_catch.id, equipment.id)
+    repository.remove_equipment(fishing_catch.id, equipment.id)
+
+    link = db_session.get(
+        FishingCatchEquipment,
+        (fishing_catch.id, equipment.id),
+    )
+
+    assert link is None
+    assert db_session.get(Equipment, equipment.id) is not None
+
+
+def test_remove_equipment_rejects_missing_assignment(
+    db_session: Session,
+) -> None:
+    trip, spot = create_trip_with_spot(db_session)
+    fishing_catch = create_catch(db_session, trip.id, spot.id)
+    equipment = create_equipment(db_session)
+
+    repository = FishingCatchRepository(db_session)
+
+    with pytest.raises(ValueError, match="is not assigned"):
+        repository.remove_equipment(fishing_catch.id, equipment.id)
+
+
+def test_get_catch_by_id_loads_associated_equipment(
+    db_session: Session,
+) -> None:
+    trip, spot = create_trip_with_spot(db_session)
+    fishing_catch = create_catch(db_session, trip.id, spot.id)
+
+    rod = create_equipment(db_session, "Fishing Rod", "rod")
+    reel = create_equipment(db_session, "Fishing Reel", "reel")
+
+    repository = FishingCatchRepository(db_session)
+
+    repository.add_equipment(fishing_catch.id, rod.id)
+    repository.add_equipment(fishing_catch.id, reel.id)
+
+    db_session.expire_all()
+
+    result = repository.get_by_id(fishing_catch.id)
+
+    assert result is not None
+    assert {link.equipment.name for link in result.equipment_links} == {
+        "Fishing Rod",
+        "Fishing Reel",
+    }
+
+
+def test_get_all_catches_loads_associated_equipment(
+    db_session: Session,
+) -> None:
+    trip, spot = create_trip_with_spot(db_session)
+    fishing_catch = create_catch(db_session, trip.id, spot.id)
+    equipment = create_equipment(db_session)
+
+    repository = FishingCatchRepository(db_session)
+    repository.add_equipment(fishing_catch.id, equipment.id)
+
+    db_session.expire_all()
+
+    catches = repository.get_all()
+
+    assert len(catches) == 1
+    assert catches[0].equipment_links[0].equipment.id == equipment.id
+
+
+def test_get_catches_by_trip_loads_associated_equipment(
+    db_session: Session,
+) -> None:
+    trip, spot = create_trip_with_spot(db_session)
+    fishing_catch = create_catch(db_session, trip.id, spot.id)
+    equipment = create_equipment(db_session)
+
+    repository = FishingCatchRepository(db_session)
+    repository.add_equipment(fishing_catch.id, equipment.id)
+
+    db_session.expire_all()
+
+    catches = repository.get_by_trip(trip.id)
+
+    assert len(catches) == 1
+    assert catches[0].equipment_links[0].equipment.id == equipment.id
+
+
+def test_get_catches_by_spot_loads_associated_equipment(
+    db_session: Session,
+) -> None:
+    trip, spot = create_trip_with_spot(db_session)
+    fishing_catch = create_catch(db_session, trip.id, spot.id)
+    equipment = create_equipment(db_session)
+
+    repository = FishingCatchRepository(db_session)
+    repository.add_equipment(fishing_catch.id, equipment.id)
+
+    db_session.expire_all()
+
+    catches = repository.get_by_spot(spot.id)
+
+    assert len(catches) == 1
+    assert catches[0].equipment_links[0].equipment.id == equipment.id
+
+
+def test_delete_catch_with_equipment_is_restricted(
+    db_session: Session,
+) -> None:
+    trip, spot = create_trip_with_spot(db_session)
+    fishing_catch = create_catch(db_session, trip.id, spot.id)
+    equipment = create_equipment(db_session)
+
+    repository = FishingCatchRepository(db_session)
+
+    repository.add_equipment(fishing_catch.id, equipment.id)
+
+    with pytest.raises(IntegrityError):
+        with db_session.begin_nested():
+            repository.delete(fishing_catch)
+
+    assert db_session.get(FishingCatch, fishing_catch.id) is not None

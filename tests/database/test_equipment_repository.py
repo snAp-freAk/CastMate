@@ -1,11 +1,15 @@
-
-from datetime import date
+from datetime import UTC, date, datetime
 
 import pytest
 from sqlalchemy.orm import Session
 
 from castmate.database.models import Equipment
-from castmate.database.repositories import EquipmentRepository
+from castmate.database.repositories import (
+    EquipmentRepository,
+    FishingCatchRepository,
+    FishingSpotRepository,
+    FishingTripRepository,
+)
 
 
 @pytest.fixture
@@ -319,5 +323,55 @@ def test_rollback_equipment_creation(
     equipment_id = equipment.id
 
     db_session.rollback()
+
+    assert db_session.get(Equipment, equipment_id) is None
+
+
+def test_delete_equipment_with_catch_history_is_rejected(
+    db_session: Session,
+    repository: EquipmentRepository,
+) -> None:
+    # Create equipment and a catch associated with it.
+    equipment = repository.create(
+        name="Fishing Rod",
+        category="rod",
+    )
+
+    trip_repository = FishingTripRepository(db_session)
+    spot_repository = FishingSpotRepository(db_session)
+
+    trip = trip_repository.create(
+        started_at=datetime(2026, 6, 15, 6, 0, tzinfo=UTC),
+    )
+    spot = spot_repository.create(name="Test Lake")
+    trip_repository.add_spot(trip.id, spot.id)
+
+    catch_repository = FishingCatchRepository(db_session)
+    fishing_catch = catch_repository.create(
+        fishing_trip_id=trip.id,
+        fishing_spot_id=spot.id,
+        species="Carp",
+        caught_at=datetime(2026, 6, 15, 8, 30, tzinfo=UTC),
+    )
+
+    catch_repository.add_equipment(fishing_catch.id, equipment.id)
+
+    with pytest.raises(ValueError, match="has catch history"):
+        repository.delete(equipment)
+
+    assert db_session.get(Equipment, equipment.id) is not None
+
+
+def test_delete_equipment_without_catch_history(
+    repository: EquipmentRepository,
+    db_session: Session,
+) -> None:
+    equipment = repository.create(
+        name="Unused Fishing Rod",
+        category="rod",
+    )
+    equipment_id = equipment.id
+
+    repository.delete(equipment)
 
     assert db_session.get(Equipment, equipment_id) is None

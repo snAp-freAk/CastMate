@@ -3,7 +3,10 @@ from castmate.database.models.equipment import (
     ReelSpecifications,
     RodSpecifications,
 )
-from castmate.database.models.fishing_catch import FishingCatch
+from castmate.database.models.fishing_catch import (
+    FishingCatch,
+    FishingCatchEquipment,
+)
 from castmate.database.models.fishing_spot import FishingSpot
 from castmate.database.models.fishing_trip import (
     FishingTrip,
@@ -11,6 +14,7 @@ from castmate.database.models.fishing_trip import (
 )
 
 __all__ = [
+    "FishingCatchEquipment",
     "FishingCatch",
     "FishingSpot",
     "FishingTrip",

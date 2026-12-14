@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 from sqlalchemy import (
     DateTime,
     Float,
+    ForeignKey,
     ForeignKeyConstraint,
     String,
     Text,
@@ -16,6 +17,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from castmate.database.base import Base
 
 if TYPE_CHECKING:
+    from castmate.database.models.equipment import Equipment
     from castmate.database.models.fishing_trip import FishingTripSpot
 
 
@@ -89,5 +91,41 @@ class FishingCatch(Base):
 
     trip_spot: Mapped[FishingTripSpot] = relationship()
 
+    equipment_links: Mapped[list[FishingCatchEquipment]] = relationship(
+        back_populates="fishing_catch",
+        passive_deletes="all",
+    )
+
     def __repr__(self) -> str:
         return f"FishingCatch(id={self.id!r}, species={self.species!r})"
+
+
+class FishingCatchEquipment(Base):
+    """Association between a fishing catch and equipment."""
+
+    __tablename__ = "fishing_catch_equipment"
+
+    fishing_catch_id: Mapped[int] = mapped_column(
+        ForeignKey("fishing_catches.id", ondelete="RESTRICT"),
+        primary_key=True,
+    )
+
+    equipment_id: Mapped[int] = mapped_column(
+        ForeignKey("equipment.id", ondelete="RESTRICT"),
+        primary_key=True,
+    )
+
+    fishing_catch: Mapped[FishingCatch] = relationship(
+        back_populates="equipment_links",
+    )
+
+    equipment: Mapped[Equipment] = relationship(
+        back_populates="catch_links",
+    )
+
+    def __repr__(self) -> str:
+        return (
+            f"FishingCatchEquipment("
+            f"catch_id={self.fishing_catch_id!r}, "
+            f"equipment_id={self.equipment_id!r})"
+        )

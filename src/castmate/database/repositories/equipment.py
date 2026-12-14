@@ -8,6 +8,7 @@ from castmate.database.models.equipment import (
     ReelSpecifications,
     RodSpecifications,
 )
+from castmate.database.models.fishing_catch import FishingCatchEquipment
 
 
 class EquipmentRepository:
@@ -116,7 +117,18 @@ class EquipmentRepository:
         return equipment
 
     def delete(self, equipment: Equipment) -> None:
-        """Delete an equipment record."""
+        """Delete equipment only if it has no catch history."""
+
+        existing_link = self.session.scalar(
+            select(FishingCatchEquipment.fishing_catch_id)
+            .where(FishingCatchEquipment.equipment_id == equipment.id)
+            .limit(1)
+        )
+
+        if existing_link is not None:
+            raise ValueError(
+                f"Equipment {equipment.id} has catch history and cannot be deleted"
+            )
 
         self.session.delete(equipment)
         self.session.flush()
