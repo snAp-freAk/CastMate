@@ -2,7 +2,7 @@ import sys
 from importlib.resources import files
 from string import Template
 
-from PyQt6.QtGui import QFont
+from PyQt6.QtGui import QFont, QIcon
 from PyQt6.QtWidgets import QApplication
 
 from castmate.styles.palette import COLORS
@@ -22,9 +22,14 @@ def main() -> int:
     app.setApplicationName("CastMate")
     app.setFont(QFont("Consolas"))
 
+    icon_path = files("castmate.assets.icons").joinpath("app_icon.png")
+    app_icon = QIcon(str(icon_path))
+    app.setWindowIcon(app_icon)
+
     app.setStyleSheet(load_stylesheet("dark"))
 
     window = MainWindow()
+    window.setWindowIcon(app_icon)
     window.show()
 
     return app.exec()

@@ -1,11 +1,99 @@
+
 /* Global application */
+
 QWidget {
     background-color: $dark_9;
+    color: #f4f4f5;
+    font-size: 14px;
+}
+
+/* Sidebar */
+
+QFrame#Sidebar {
+    background-color: $dark_8;
+    border-right: 1px solid $dark_7;
+}
+
+QLabel#Logo {
+    background-color: transparent;
+    color: white;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+QLabel#SidebarSubtitle {
+    background-color: transparent;
+    color: $dark_5;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+QLabel#SidebarVersion {
+    background-color: transparent;
+    color: $dark_5;
+    font-size: 11px;
+}
+
+/* Navigation */
+
+QPushButton#NavButton {
+    background-color: transparent;
+    color: #a1a1aa;
+    border: none;
+    border-radius: 6px;
+    text-align: left;
+    padding: 10px 14px;
+}
+
+QPushButton#NavButton:hover {
+    background-color: $dark_7;
     color: white;
 }
 
-QPushButton {
+QPushButton#NavButton:checked {
     background-color: $highlight;
-    border-radius: 6px;
-    padding: 8px 16px;
+    color: white;
+    font-weight: bold;
+}
+
+/* Topbar */
+
+QFrame#Topbar {
+    background-color: transparent;
+    border: none;
+}
+
+QLabel#PageTitle {
+    background-color: transparent;
+    color: white;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+QLabel#PageSubtitle {
+    background-color: transparent;
+    color: $dark_5;
+    font-size: 13px;
+}
+
+/* Home and cards */
+
+QFrame#WelcomeCard {
+    background-color: $dark_8;
+    border: 1px solid $dark_7;
+    border-radius: 10px;
+}
+
+QLabel#CardTitle {
+    background-color: transparent;
+    color: white;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+QLabel#CardDescription {
+    background-color: transparent;
+    color: #a1a1aa;
+    font-size: 13px;
 }

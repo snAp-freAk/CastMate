@@ -27,16 +27,25 @@ class FishingTripService:
         name: str | None = None,
         notes: str | None = None,
     ) -> FishingTrip:
-        """Create a fishing trip."""
+        """Create a fishing trip with its relationships loaded."""
 
         with self.session_factory.begin() as session:
             repository = FishingTripRepository(session)
 
-            return repository.create(
+            fishing_trip = repository.create(
                 started_at=started_at,
                 name=name,
                 notes=notes,
             )
+
+            created_trip = repository.get_by_id(fishing_trip.id)
+
+            if created_trip is None:
+                raise RuntimeError(
+                    f"Created fishing trip {fishing_trip.id} could not be retrieved"
+                )
+
+            return created_trip
 
     def get_by_id(self, trip_id: int) -> FishingTrip | None:
         """Retrieve a fishing trip by ID."""
