@@ -53,6 +53,7 @@ class FishingTrip(Base):
     spot_links: Mapped[list[FishingTripSpot]] = relationship(
         back_populates="fishing_trip",
         cascade="all, delete-orphan",
+        order_by="FishingTripSpot.visit_order",
     )
 
     def __repr__(self) -> str:
