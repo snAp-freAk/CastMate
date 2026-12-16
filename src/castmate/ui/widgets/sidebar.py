@@ -87,11 +87,11 @@ class Sidebar(QFrame):
 
         # Navigation
         navigation_items = [
-            ("home", " Home", "fa5s.home"),
+            ("home", " Home", "mdi.home-flood"),
             ("spots", " Fishing Spots", "fa5s.map-marker-alt"),
             ("trips", " Fishing Trips", "fa5s.route"),
-            ("catches", " Catches", "fa5s.fish"),
-            ("equipment", " Equipment", "fa5s.tools"),
+            ("catches", " Catches", "fa6s.shrimp"),
+            ("equipment", " Equipment", "mdi6.pliers"),
             ("dashboard", " Dashboard", "fa5s.chart-bar"),
         ]
 
