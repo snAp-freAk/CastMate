@@ -14,9 +14,24 @@ QFrame#Sidebar {
     border-right: 1px solid $dark_7;
 }
 
-QLabel#Logo {
+QWidget#Logo {
     background-color: transparent;
-    color: white;
+}
+
+QLabel#LogoIcon{
+    background-color: transparent;
+}
+
+QLabel#Cast-Logo {
+    background-color: transparent;
+    color: $highlight;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+QLabel#Mate-Logo {
+    background-color: transparent;
+    color: $highlight_2;
     font-size: 25px;
     font-weight: bold;
 }
@@ -24,7 +39,7 @@ QLabel#Logo {
 QLabel#SidebarSubtitle {
     background-color: transparent;
     color: $dark_5;
-    font-size: 10px;
+    font-size: 9px;
     font-weight: bold;
     letter-spacing: 2px;
 }
@@ -53,7 +68,7 @@ QPushButton#NavButton:hover {
 
 QPushButton#NavButton:checked {
     background-color: $highlight;
-    color: white;
+    color: black;
     font-weight: bold;
 }
 

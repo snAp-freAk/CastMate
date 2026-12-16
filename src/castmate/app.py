@@ -22,7 +22,7 @@ def main() -> int:
     app.setApplicationName("CastMate")
     app.setFont(QFont("Consolas"))
 
-    icon_path = files("castmate.assets.icons").joinpath("app_icon.png")
+    icon_path = files("castmate.assets.icons").joinpath("taskbar_logo.png")
     app_icon = QIcon(str(icon_path))
     app.setWindowIcon(app_icon)
 
