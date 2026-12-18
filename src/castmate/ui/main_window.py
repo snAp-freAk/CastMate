@@ -23,28 +23,36 @@ class MainWindow(QMainWindow):
         self.pages = {}
         self.page_metadata = {
             "home": (
-                "Home",
-                "Your fishing overview and current conditions.",
+                "Tight lines tonight,",
+                "A quiet moment to look back at what you caught and plan the next cast.",
             ),
             "spots": (
-                "Fishing Spots",
-                "Manage your favorite fishing locations.",
+                "Places you know,",
+                "The lakes, ponds and rivers you return to — with the little details that make them yours.",
             ),
             "trips": (
                 "Fishing Trips",
                 "Plan and review your fishing trips.",
             ),
             "catches": (
-                "Catches",
-                "Keep track of your fishing catches.",
+                "Your trophies,",
+                "Every fish worth remembering, with the water it came from.",
             ),
             "equipment": (
-                "Equipment",
-                "Manage your fishing equipment.",
+                "Link between fish and you",
+                "Rods, reels, lines and the lures you trust — all in one place before you head out.",
             ),
-            "dashboard": (
-                "Dashboard",
-                "Explore your fishing statistics and history.",
+            "insights": (
+                "Your season so far",
+                "A quiet look at the numbers behind all those early mornings.",
+            ),
+            "journal": (
+                "Your season so far",
+                "The light, the quiet, the one that got away — keep the memories alongside the records.",
+            ),
+            "weather": (
+                "Conditions on the water",
+                "A seven-day outlook for the spots you've saved, so you can pick your moment.",
             ),
         }
 
@@ -98,10 +106,19 @@ class MainWindow(QMainWindow):
                 "Equipment",
                 "Your fishing equipment will appear here.",
             ),
-            "dashboard": PlaceholderPage(
-                "Dashboard",
+            "insights": PlaceholderPage(
+                "Insights",
                 "Your fishing statistics will appear here.",
             ),
+            "journal": PlaceholderPage(
+                "Journal",
+                "Your fishing statistics will appear here.",
+            ),
+            "weather": PlaceholderPage(
+                "Weather",
+                "Your fishing statistics will appear here.",
+            ),
+            
         }
 
         for page_id, page in page_widgets.items():

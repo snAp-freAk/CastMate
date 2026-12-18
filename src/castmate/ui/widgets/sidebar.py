@@ -88,11 +88,13 @@ class Sidebar(QFrame):
         # Navigation
         navigation_items = [
             ("home", " Home", "mdi.home-flood"),
-            ("spots", " Fishing Spots", "fa5s.map-marker-alt"),
-            ("trips", " Fishing Trips", "fa5s.route"),
-            ("catches", " Catches", "fa6s.shrimp"),
+            ("catches", " Catches", "fa6s.fish-fins"),
             ("equipment", " Equipment", "mdi6.pliers"),
-            ("dashboard", " Dashboard", "fa5s.chart-bar"),
+            ("spots", " Spots", "fa5s.map-marker-alt"),
+            ("trips", " Trips", "fa5s.route"),
+            ("journal", " Journal", "mdi.book-open-page-variant"),
+            ("weather", " Weather", "fa5s.cloud-moon"),
+            ("insights", " Insights", "fa5s.chart-bar"),
         ]
 
         for page_id, label, icon_name in navigation_items:

@@ -77,19 +77,20 @@ QPushButton#NavButton:checked {
 QFrame#Topbar {
     background-color: transparent;
     border: none;
+    padding-top: 20px
 }
 
 QLabel#PageTitle {
     background-color: transparent;
     color: white;
-    font-size: 26px;
+    font-size: 32px;
     font-weight: bold;
 }
 
 QLabel#PageSubtitle {
     background-color: transparent;
     color: $dark_5;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 /* Home and cards */
