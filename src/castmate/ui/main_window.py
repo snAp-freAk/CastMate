@@ -23,34 +23,42 @@ class MainWindow(QMainWindow):
         self.pages = {}
         self.page_metadata = {
             "home": (
+                "FRIDAY, 18. DECEMBER",
                 "Tight lines tonight,",
                 "A quiet moment to look back at what you caught and plan the next cast.",
             ),
             "spots": (
+                "FISHING SPOTS",
                 "Places you know,",
                 "The lakes, ponds and rivers you return to — with the little details that make them yours.",
             ),
             "trips": (
+                "FISHING TRIPS",
                 "Fishing Trips",
                 "Plan and review your fishing trips.",
             ),
             "catches": (
+                "CATCH TRACKING",
                 "Your trophies,",
                 "Every fish worth remembering, with the water it came from.",
             ),
             "equipment": (
+                "EQUIPMENT",
                 "Link between fish and you",
                 "Rods, reels, lines and the lures you trust — all in one place before you head out.",
             ),
             "insights": (
+                "STATISTICS & INSIGHTS",
                 "Your season so far",
                 "A quiet look at the numbers behind all those early mornings.",
             ),
             "journal": (
+                "FISHING JOURNAL",
                 "Your season so far",
                 "The light, the quiet, the one that got away — keep the memories alongside the records.",
             ),
             "weather": (
+                "WEATHER",
                 "Conditions on the water",
                 "A seven-day outlook for the spots you've saved, so you can pick your moment.",
             ),
@@ -131,7 +139,7 @@ class MainWindow(QMainWindow):
 
         self.page_stack.setCurrentWidget(self.pages[page_id])
 
-        title, subtitle = self.page_metadata[page_id]
-        self.topbar.set_page(title, subtitle)
+        description, title, subtitle = self.page_metadata[page_id]
+        self.topbar.set_page(description, title, subtitle)
 
         self.sidebar.set_active_page(page_id)

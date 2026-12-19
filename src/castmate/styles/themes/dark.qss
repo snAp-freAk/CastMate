@@ -44,6 +44,11 @@ QLabel#SidebarSubtitle {
     letter-spacing: 2px;
 }
 
+QPushButton#SidebarToggle {
+    background-color: $dark_9;
+    color: $dark_5;
+}
+
 QLabel#SidebarVersion {
     background-color: transparent;
     color: $dark_5;
@@ -78,6 +83,14 @@ QFrame#Topbar {
     background-color: transparent;
     border: none;
     padding-top: 20px
+}
+
+QLabel#PageDescription {
+    background-color: transparent;
+    color: $dark_6;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 3px
 }
 
 QLabel#PageTitle {
