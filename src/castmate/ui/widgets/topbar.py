@@ -24,7 +24,7 @@ class Topbar(QFrame):
         layout.addWidget(self.title_label)
         layout.addWidget(self.subtitle_label)
 
-    def set_page(self, description:str, title: str, subtitle: str) -> None:
+    def set_page(self, description: str, title: str, subtitle: str) -> None:
         self.description_label.setText(description)
         self.title_label.setText(title)
         self.subtitle_label.setText(subtitle)

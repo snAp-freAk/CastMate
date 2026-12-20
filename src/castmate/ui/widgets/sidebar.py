@@ -1,16 +1,15 @@
-
 from importlib.resources import files
 
 import qtawesome as qta
-from PyQt6.QtCore import Qt, QSize, pyqtSignal
+from PyQt6.QtCore import QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QPixmap, QTransform
 from PyQt6.QtWidgets import (
-    QWidget,
     QFrame,
     QHBoxLayout,
     QLabel,
     QPushButton,
     QVBoxLayout,
+    QWidget,
 )
 
 
@@ -44,9 +43,7 @@ class Sidebar(QFrame):
         logo_layout.setContentsMargins(4, 0, 4, 0)
         logo_layout.setSpacing(0)
 
-        icon_path = files("castmate.assets.icons").joinpath(
-            "logo2.png"
-        )
+        icon_path = files("castmate.assets.icons").joinpath("logo2.png")
 
         self.logo_icon = QLabel()
         self.logo_icon.setObjectName("LogoIcon")
@@ -56,7 +53,7 @@ class Sidebar(QFrame):
             Qt.AspectRatioMode.KeepAspectRatio,
             Qt.TransformationMode.SmoothTransformation,
         )
-        
+
         self.compact_logo = QPixmap(str(icon_path)).scaled(
             QSize(76, 76),
             Qt.AspectRatioMode.KeepAspectRatio,
@@ -111,17 +108,20 @@ class Sidebar(QFrame):
             button.setToolTip(label)
 
             button.toggled.connect(
-                lambda checked, btn=button, name=icon_name: btn.setIcon(
+                lambda checked,
+                btn=button,
+                name=icon_name,
+                normal_color=icon_color,
+                active_color=selected_icon_color: btn.setIcon(
                     qta.icon(
                         name,
-                        color=selected_icon_color if checked else icon_color,
+                        color=active_color if checked else normal_color,
                     )
                 )
             )
 
             button.clicked.connect(
-                lambda checked=False, key=page_id:
-                    self.navigation_requested.emit(key)
+                lambda checked=False, key=page_id: self.navigation_requested.emit(key)
             )
 
             self.buttons[page_id] = button
@@ -134,9 +134,7 @@ class Sidebar(QFrame):
         # Compact mode toggle
         self.toggle_button = QPushButton("Collapse sidebar")
         self.toggle_button.setObjectName("SidebarToggle")
-        self.toggle_button.setIcon(
-            qta.icon("fa5s.chevron-left", color="#a1a1aa")
-        )
+        self.toggle_button.setIcon(qta.icon("fa5s.chevron-left", color="#a1a1aa"))
         self.toggle_button.setMinimumHeight(40)
         self.toggle_button.clicked.connect(self.toggle_compact_mode)
 
@@ -144,18 +142,14 @@ class Sidebar(QFrame):
 
         self.version = QLabel("CastMate · Development")
         self.version.setObjectName("SidebarVersion")
-        self.version.setAlignment(
-            Qt.AlignmentFlag.AlignCenter
-        )
+        self.version.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.version)
 
     def toggle_compact_mode(self) -> None:
         self.is_compact = not self.is_compact
 
         self.setFixedWidth(
-            self.compact_width
-            if self.is_compact
-            else self.expanded_width
+            self.compact_width if self.is_compact else self.expanded_width
         )
 
         self.logo_cast_label.setVisible(not self.is_compact)
@@ -164,15 +158,10 @@ class Sidebar(QFrame):
         self.version.setVisible(not self.is_compact)
 
         for page_id, button in self.buttons.items():
-            button.setText(
-                "" if self.is_compact
-                else self.button_labels[page_id]
-            )
+            button.setText("" if self.is_compact else self.button_labels[page_id])
 
             button.setStyleSheet(
-                "text-align: center; padding: 10px;"
-                if self.is_compact
-                else ""
+                "text-align: center; padding: 10px;" if self.is_compact else ""
             )
 
         if self.is_compact:
@@ -180,17 +169,13 @@ class Sidebar(QFrame):
             self.logo_icon.setPixmap(self.compact_logo.transformed(transform))
 
             self.toggle_button.setText("")
-            self.toggle_button.setIcon(
-                qta.icon("fa5s.chevron-right", color="#a1a1aa")
-            )
+            self.toggle_button.setIcon(qta.icon("fa5s.chevron-right", color="#a1a1aa"))
             self.toggle_button.setToolTip("Expand sidebar")
         else:
             self.logo_icon.setPixmap(self.original_logo)
 
             self.toggle_button.setText("Collapse sidebar")
-            self.toggle_button.setIcon(
-                qta.icon("fa5s.chevron-left", color="#a1a1aa")
-            )
+            self.toggle_button.setIcon(qta.icon("fa5s.chevron-left", color="#a1a1aa"))
             self.toggle_button.setToolTip("Collapse sidebar")
 
     def set_active_page(self, page_id: str) -> None:

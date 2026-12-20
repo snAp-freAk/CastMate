@@ -6,8 +6,14 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from castmate.database.connection import SessionLocal
+from castmate.services.fishing_catch import FishingCatchService
+from castmate.services.fishing_spot import FishingSpotService
+from castmate.services.fishing_trip import FishingTripService
+from castmate.ui.pages.catches.catches_page import CatchesPage
 from castmate.ui.pages.home.home_page import HomePage
 from castmate.ui.pages.placeholder_page import PlaceholderPage
+from castmate.ui.pages.trips.trips_page import TripsPage
 from castmate.ui.widgets.sidebar import Sidebar
 from castmate.ui.widgets.topbar import Topbar
 
@@ -25,12 +31,18 @@ class MainWindow(QMainWindow):
             "home": (
                 "FRIDAY, 18. DECEMBER",
                 "Tight lines tonight,",
-                "A quiet moment to look back at what you caught and plan the next cast.",
+                (
+                    "A quiet moment to look back at what you caught "
+                    "and plan the next cast."
+                ),
             ),
             "spots": (
                 "FISHING SPOTS",
                 "Places you know,",
-                "The lakes, ponds and rivers you return to — with the little details that make them yours.",
+                (
+                    "The lakes, ponds and rivers you return to — "
+                    "with the little details that make them yours."
+                ),
             ),
             "trips": (
                 "FISHING TRIPS",
@@ -45,7 +57,10 @@ class MainWindow(QMainWindow):
             "equipment": (
                 "EQUIPMENT",
                 "Link between fish and you",
-                "Rods, reels, lines and the lures you trust — all in one place before you head out.",
+                (
+                    "Rods, reels, lines and the lures you trust — "
+                    "all in one place before you head out."
+                ),
             ),
             "insights": (
                 "STATISTICS & INSIGHTS",
@@ -55,14 +70,23 @@ class MainWindow(QMainWindow):
             "journal": (
                 "FISHING JOURNAL",
                 "Your season so far",
-                "The light, the quiet, the one that got away — keep the memories alongside the records.",
+                (
+                    "The light, the quiet, the one that got away — "
+                    "keep the memories alongside the records."
+                ),
             ),
             "weather": (
                 "WEATHER",
                 "Conditions on the water",
-                "A seven-day outlook for the spots you've saved, so you can pick your moment.",
+                (
+                    "A seven-day outlook for the spots you've saved, "
+                    "so you can pick your moment."
+                ),
             ),
         }
+        self.catch_service = FishingCatchService(SessionLocal)
+        self.trip_service = FishingTripService(SessionLocal)
+        self.spot_service = FishingSpotService(SessionLocal)
 
         self._setup_ui()
         self._setup_pages()
@@ -102,14 +126,11 @@ class MainWindow(QMainWindow):
                 "Fishing Spots",
                 "Your saved fishing locations will appear here.",
             ),
-            "trips": PlaceholderPage(
-                "Fishing Trips",
-                "Your fishing trips will appear here.",
+            "trips": TripsPage(
+                self.trip_service,
+                self.spot_service,
             ),
-            "catches": PlaceholderPage(
-                "Catches",
-                "Your catch records will appear here.",
-            ),
+            "catches": CatchesPage(self.catch_service),
             "equipment": PlaceholderPage(
                 "Equipment",
                 "Your fishing equipment will appear here.",
@@ -126,7 +147,6 @@ class MainWindow(QMainWindow):
                 "Weather",
                 "Your fishing statistics will appear here.",
             ),
-            
         }
 
         for page_id, page in page_widgets.items():

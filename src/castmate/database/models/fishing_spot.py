@@ -3,12 +3,13 @@ from __future__ import annotations
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, Float, String, Text, func
+from sqlalchemy import DateTime, Float, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from castmate.database.base import Base
 
 if TYPE_CHECKING:
+    from castmate.database.models.body_of_water import BodyOfWater
     from castmate.database.models.fishing_trip import FishingTripSpot
 
 
@@ -16,6 +17,15 @@ class FishingSpot(Base):
     __tablename__ = "fishing_spots"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+
+    body_of_water_id: Mapped[int | None] = mapped_column(
+        ForeignKey("bodies_of_water.id"),
+        nullable=True,
+    )
+
+    body_of_water: Mapped[BodyOfWater | None] = relationship(
+        back_populates="fishing_spots",
+    )
 
     name: Mapped[str] = mapped_column(
         String(120),

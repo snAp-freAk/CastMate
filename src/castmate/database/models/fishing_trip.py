@@ -1,15 +1,16 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime, time
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, func
+from sqlalchemy import Date, DateTime, ForeignKey, String, Text, Time, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from castmate.database.base import Base
 
 if TYPE_CHECKING:
     from castmate.database.models.fishing_spot import FishingSpot
+    from castmate.database.models.fishing_technique import FishingTechnique
 
 
 class FishingTrip(Base):
@@ -22,13 +23,18 @@ class FishingTrip(Base):
         nullable=True,
     )
 
-    started_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
+    fishing_date: Mapped[date] = mapped_column(
+        Date,
         nullable=False,
     )
 
-    ended_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True),
+    start_time: Mapped[time | None] = mapped_column(
+        Time,
+        nullable=True,
+    )
+
+    end_time: Mapped[time | None] = mapped_column(
+        Time,
         nullable=True,
     )
 
@@ -54,6 +60,11 @@ class FishingTrip(Base):
         back_populates="fishing_trip",
         cascade="all, delete-orphan",
         order_by="FishingTripSpot.visit_order",
+    )
+
+    techniques: Mapped[list[FishingTechnique]] = relationship(
+        secondary="fishing_trip_techniques",
+        back_populates="trips",
     )
 
     def __repr__(self) -> str:

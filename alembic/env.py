@@ -33,14 +33,37 @@ def run_migrations_online() -> None:
     """Run migrations using a database connection."""
 
     with engine.connect() as connection:
-        context.configure(
-            connection=connection,
-            target_metadata=target_metadata,
-            compare_type=True,
-        )
+        dbapi_connection = connection.connection.driver_connection
 
-        with context.begin_transaction():
-            context.run_migrations()
+        # SQLite only allows this setting to change outside a transaction.
+        dbapi_connection.execute("PRAGMA foreign_keys=OFF")
+
+        try:
+            context.configure(
+                connection=connection,
+                target_metadata=target_metadata,
+                compare_type=True,
+            )
+
+            with context.begin_transaction():
+                context.run_migrations()
+
+            # End the migration transaction before restoring foreign keys.
+            connection.commit()
+
+        except Exception:
+            connection.rollback()
+            raise
+
+        finally:
+            dbapi_connection.execute("PRAGMA foreign_keys=ON")
+
+        violations = dbapi_connection.execute("PRAGMA foreign_key_check").fetchall()
+
+        if violations:
+            raise RuntimeError(
+                f"Foreign key violations detected after migration: {violations}"
+            )
 
 
 if context.is_offline_mode():
