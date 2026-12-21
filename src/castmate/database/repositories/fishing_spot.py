@@ -1,5 +1,5 @@
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from castmate.database.models import FishingSpot
 
@@ -17,6 +17,7 @@ class FishingSpotRepository:
         latitude: float | None = None,
         longitude: float | None = None,
         water_type: str | None = None,
+        body_of_water_id: int | None = None,
     ) -> FishingSpot:
         fishing_spot = FishingSpot(
             name=name,
@@ -24,6 +25,7 @@ class FishingSpotRepository:
             latitude=latitude,
             longitude=longitude,
             water_type=water_type,
+            body_of_water_id=body_of_water_id,
         )
 
         self.session.add(fishing_spot)
@@ -32,10 +34,20 @@ class FishingSpotRepository:
         return fishing_spot
 
     def get_by_id(self, spot_id: int) -> FishingSpot | None:
-        return self.session.get(FishingSpot, spot_id)
+        statement = (
+            select(FishingSpot)
+            .options(selectinload(FishingSpot.body_of_water))
+            .where(FishingSpot.id == spot_id)
+        )
+
+        return self.session.scalars(statement).first()
 
     def get_all(self) -> list[FishingSpot]:
-        statement = select(FishingSpot).order_by(FishingSpot.name)
+        statement = (
+            select(FishingSpot)
+            .options(selectinload(FishingSpot.body_of_water))
+            .order_by(FishingSpot.name)
+        )
 
         return list(self.session.scalars(statement).all())
 
@@ -50,6 +62,7 @@ class FishingSpotRepository:
             "latitude",
             "longitude",
             "water_type",
+            "body_of_water_id",
         }
 
         unknown_fields = changes.keys() - allowed_fields

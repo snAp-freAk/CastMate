@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import date, time
 
 import pytest
 from sqlalchemy.orm import Session, sessionmaker
@@ -30,32 +30,62 @@ def test_create_fishing_trip(
     fishing_trip_service: FishingTripService,
     db_session_factory: sessionmaker[Session],
 ):
-    started_at = datetime(2026, 6, 1, 8, 0, tzinfo=UTC)
+    fishing_date = date(2026, 6, 1)
+    start_time = time(8, 0)
+    end_time = time(18, 0)
 
     trip = fishing_trip_service.create(
-        started_at=started_at,
+        fishing_date=fishing_date,
+        start_time=start_time,
+        end_time=end_time,
         name="Morning Fishing",
         notes="A day at the lake",
     )
 
     assert trip.id is not None
     assert trip.name == "Morning Fishing"
-    assert trip.started_at == started_at
+    assert trip.fishing_date == fishing_date
+    assert trip.start_time == start_time
+    assert trip.end_time == end_time
     assert trip.notes == "A day at the lake"
-    assert trip.ended_at is None
 
     with db_session_factory() as session:
         saved_trip = session.get(FishingTrip, trip.id)
 
         assert saved_trip is not None
         assert saved_trip.name == "Morning Fishing"
+        assert saved_trip.fishing_date == fishing_date
+
+
+def test_create_fishing_trip_without_optional_times(
+    fishing_trip_service: FishingTripService,
+):
+    trip = fishing_trip_service.create(
+        fishing_date=date(2026, 6, 1),
+        name="Fishing without recorded times",
+    )
+
+    assert trip.start_time is None
+    assert trip.end_time is None
+
+
+def test_create_rejects_end_time_before_start_time(
+    fishing_trip_service: FishingTripService,
+):
+    with pytest.raises(ValueError, match="Trip end time cannot be earlier"):
+        fishing_trip_service.create(
+            fishing_date=date(2026, 6, 1),
+            start_time=time(18, 0),
+            end_time=time(8, 0),
+        )
 
 
 def test_get_fishing_trip_by_id(
     fishing_trip_service: FishingTripService,
 ):
     trip = fishing_trip_service.create(
-        started_at=datetime(2026, 6, 1, 8, 0, tzinfo=UTC),
+        fishing_date=date(2026, 6, 1),
+        start_time=time(8, 0),
         name="Morning Fishing",
     )
 
@@ -78,11 +108,13 @@ def test_get_all_fishing_trips(
     fishing_trip_service: FishingTripService,
 ):
     fishing_trip_service.create(
-        started_at=datetime(2026, 6, 1, 8, 0, tzinfo=UTC),
+        fishing_date=date(2026, 6, 1),
+        start_time=time(8, 0),
         name="Morning Fishing",
     )
     fishing_trip_service.create(
-        started_at=datetime(2026, 6, 2, 9, 0, tzinfo=UTC),
+        fishing_date=date(2026, 6, 2),
+        start_time=time(9, 0),
         name="Evening Fishing",
     )
 
@@ -95,38 +127,29 @@ def test_get_all_fishing_trips(
     }
 
 
-def test_multiple_ongoing_trips_are_allowed(
-    fishing_trip_service: FishingTripService,
-):
-    first_trip = fishing_trip_service.create(
-        started_at=datetime(2026, 6, 1, 8, 0, tzinfo=UTC),
-        name="First Trip",
-    )
-    second_trip = fishing_trip_service.create(
-        started_at=datetime(2026, 6, 2, 8, 0, tzinfo=UTC),
-        name="Second Trip",
-    )
-
-    assert first_trip.ended_at is None
-    assert second_trip.ended_at is None
-
-
 def test_update_fishing_trip(
     fishing_trip_service: FishingTripService,
 ):
     trip = fishing_trip_service.create(
-        started_at=datetime(2026, 6, 1, 8, 0, tzinfo=UTC),
+        fishing_date=date(2026, 6, 1),
+        start_time=time(8, 0),
         name="Old Name",
     )
 
     updated_trip = fishing_trip_service.update(
         trip.id,
         name="New Name",
+        fishing_date=date(2026, 6, 2),
+        start_time=time(9, 0),
+        end_time=time(18, 0),
         notes="Updated notes",
     )
 
     assert updated_trip.id == trip.id
     assert updated_trip.name == "New Name"
+    assert updated_trip.fishing_date == date(2026, 6, 2)
+    assert updated_trip.start_time == time(9, 0)
+    assert updated_trip.end_time == time(18, 0)
     assert updated_trip.notes == "Updated notes"
 
 
@@ -141,13 +164,14 @@ def test_update_rejects_end_time_before_start_time(
     fishing_trip_service: FishingTripService,
 ):
     trip = fishing_trip_service.create(
-        started_at=datetime(2026, 6, 1, 8, 0, tzinfo=UTC),
+        fishing_date=date(2026, 6, 1),
+        start_time=time(8, 0),
     )
 
     with pytest.raises(ValueError, match="Trip end time cannot be earlier"):
         fishing_trip_service.update(
             trip.id,
-            ended_at=datetime(2026, 5, 31, 8, 0, tzinfo=UTC),
+            end_time=time(7, 0),
         )
 
 
@@ -155,91 +179,23 @@ def test_update_rejects_start_time_after_existing_end_time(
     fishing_trip_service: FishingTripService,
 ):
     trip = fishing_trip_service.create(
-        started_at=datetime(2026, 6, 1, 8, 0, tzinfo=UTC),
-    )
-
-    fishing_trip_service.finish(
-        trip.id,
-        ended_at=datetime(2026, 6, 1, 18, 0, tzinfo=UTC),
+        fishing_date=date(2026, 6, 1),
+        start_time=time(8, 0),
+        end_time=time(18, 0),
     )
 
     with pytest.raises(ValueError, match="Trip end time cannot be earlier"):
         fishing_trip_service.update(
             trip.id,
-            started_at=datetime(2026, 6, 2, 8, 0, tzinfo=UTC),
+            start_time=time(19, 0),
         )
-
-
-def test_finish_fishing_trip(
-    fishing_trip_service: FishingTripService,
-):
-    started_at = datetime(2026, 6, 1, 8, 0, tzinfo=UTC)
-    ended_at = datetime(2026, 6, 1, 18, 0, tzinfo=UTC)
-
-    trip = fishing_trip_service.create(started_at=started_at)
-
-    finished_trip = fishing_trip_service.finish(
-        trip.id,
-        ended_at=ended_at,
-    )
-
-    assert finished_trip.ended_at == ended_at
-
-
-def test_finish_fishing_trip_uses_current_time(
-    fishing_trip_service: FishingTripService,
-):
-    trip = fishing_trip_service.create(
-        started_at=datetime(2020, 1, 1, 8, 0, tzinfo=UTC),
-    )
-
-    finished_trip = fishing_trip_service.finish(trip.id)
-
-    assert finished_trip.ended_at is not None
-
-
-def test_finish_already_finished_trip(
-    fishing_trip_service: FishingTripService,
-):
-    trip = fishing_trip_service.create(
-        started_at=datetime(2026, 6, 1, 8, 0, tzinfo=UTC),
-    )
-
-    fishing_trip_service.finish(
-        trip.id,
-        ended_at=datetime(2026, 6, 1, 18, 0, tzinfo=UTC),
-    )
-
-    with pytest.raises(ValueError, match="is already finished"):
-        fishing_trip_service.finish(trip.id)
-
-
-def test_finish_rejects_end_time_before_start_time(
-    fishing_trip_service: FishingTripService,
-):
-    trip = fishing_trip_service.create(
-        started_at=datetime(2026, 6, 1, 8, 0, tzinfo=UTC),
-    )
-
-    with pytest.raises(ValueError, match="Trip end time cannot be earlier"):
-        fishing_trip_service.finish(
-            trip.id,
-            ended_at=datetime(2026, 5, 31, 18, 0, tzinfo=UTC),
-        )
-
-
-def test_finish_nonexistent_trip(
-    fishing_trip_service: FishingTripService,
-):
-    with pytest.raises(ValueError, match="Fishing trip 999 does not exist"):
-        fishing_trip_service.finish(999)
 
 
 def test_delete_fishing_trip(
     fishing_trip_service: FishingTripService,
 ):
     trip = fishing_trip_service.create(
-        started_at=datetime(2026, 6, 1, 8, 0, tzinfo=UTC),
+        fishing_date=date(2026, 6, 1),
     )
 
     fishing_trip_service.delete(trip.id)
@@ -259,7 +215,7 @@ def test_add_spot_to_trip(
     fishing_spot_service: FishingSpotService,
 ):
     trip = fishing_trip_service.create(
-        started_at=datetime(2026, 6, 1, 8, 0, tzinfo=UTC),
+        fishing_date=date(2026, 6, 1),
     )
     spot = fishing_spot_service.create(name="Lake Superior")
 
@@ -277,7 +233,7 @@ def test_remove_spot_from_trip(
     fishing_spot_service: FishingSpotService,
 ):
     trip = fishing_trip_service.create(
-        started_at=datetime(2026, 6, 1, 8, 0, tzinfo=UTC),
+        fishing_date=date(2026, 6, 1),
     )
     spot = fishing_spot_service.create(name="Lake Superior")
 
@@ -295,7 +251,7 @@ def test_reorder_spots(
     fishing_spot_service: FishingSpotService,
 ):
     trip = fishing_trip_service.create(
-        started_at=datetime(2026, 6, 1, 8, 0, tzinfo=UTC),
+        fishing_date=date(2026, 6, 1),
     )
     first_spot = fishing_spot_service.create(name="First Lake")
     second_spot = fishing_spot_service.create(name="Second Lake")
@@ -324,7 +280,7 @@ def test_failed_update_does_not_persist_changes(
     fishing_trip_service: FishingTripService,
 ):
     trip = fishing_trip_service.create(
-        started_at=datetime(2026, 6, 1, 8, 0, tzinfo=UTC),
+        fishing_date=date(2026, 6, 1),
         name="Original Name",
     )
 

@@ -1,3 +1,6 @@
+from castmate.database.repositories.body_of_water import (
+    BodyOfWaterRepository,
+)
 from castmate.database.repositories.equipment import EquipmentRepository
 from castmate.database.repositories.fishing_catch import (
     FishingCatchRepository,
@@ -10,6 +13,7 @@ from castmate.database.repositories.fishing_trip import (
 )
 
 __all__ = [
+    "BodyOfWaterRepository",
     "FishingCatchRepository",
     "FishingSpotRepository",
     "FishingTripRepository",

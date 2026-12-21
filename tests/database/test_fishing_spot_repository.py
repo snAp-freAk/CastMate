@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, time
 
 import pytest
 from sqlalchemy.orm import Session
@@ -113,7 +113,8 @@ def test_delete_spot_removes_trip_associations(db_session):
 
     trip = trip_repository.create(
         name="Morning session",
-        started_at=datetime(2026, 6, 15, 6, 0),
+        fishing_date=date(2026, 6, 15),
+        start_time=time(6, 0),
     )
 
     trip_repository.add_spot(trip.id, spot.id)

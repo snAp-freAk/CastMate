@@ -1,7 +1,10 @@
 from sqlalchemy.orm import Session, sessionmaker
 
 from castmate.database.models import FishingSpot
-from castmate.database.repositories import FishingSpotRepository
+from castmate.database.repositories import (
+    BodyOfWaterRepository,
+    FishingSpotRepository,
+)
 
 
 class FishingSpotService:
@@ -17,18 +20,31 @@ class FishingSpotService:
         latitude: float | None = None,
         longitude: float | None = None,
         water_type: str | None = None,
+        body_of_water_id: int | None = None,
     ) -> FishingSpot:
         """Create a fishing spot."""
 
-        with self.session_factory.begin() as session:
-            repository = FishingSpotRepository(session)
+        normalized_name = name.strip()
 
-            return repository.create(
-                name=name,
+        if not normalized_name:
+            raise ValueError("Fishing spot name cannot be empty")
+
+        with self.session_factory.begin() as session:
+            spot_repository = FishingSpotRepository(session)
+
+            if body_of_water_id is not None:
+                water_repository = BodyOfWaterRepository(session)
+
+                if water_repository.get_by_id(body_of_water_id) is None:
+                    raise ValueError(f"Body of water {body_of_water_id} does not exist")
+
+            return spot_repository.create(
+                name=normalized_name,
                 description=description,
                 latitude=latitude,
                 longitude=longitude,
                 water_type=water_type,
+                body_of_water_id=body_of_water_id,
             )
 
     def get_by_id(self, spot_id: int) -> FishingSpot | None:
@@ -59,6 +75,17 @@ class FishingSpotService:
 
             if fishing_spot is None:
                 raise ValueError(f"Fishing spot {spot_id} does not exist")
+
+            if "body_of_water_id" in changes:
+                body_of_water_id = changes["body_of_water_id"]
+
+                if body_of_water_id is not None:
+                    water_repository = BodyOfWaterRepository(session)
+
+                    if water_repository.get_by_id(body_of_water_id) is None:
+                        raise ValueError(
+                            f"Body of water {body_of_water_id} does not exist"
+                        )
 
             return repository.update(fishing_spot, **changes)
 

@@ -1,4 +1,4 @@
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time
 
 import pytest
 
@@ -42,7 +42,8 @@ def catch_context(db_session_factory):
 
     spot = spot_service.create(name="Test Lake")
     trip = trip_service.create(
-        started_at=datetime(2026, 6, 1, 8, 0, tzinfo=UTC),
+        fishing_date=date(2026, 6, 1),
+        start_time=time(8, 0),
     )
     trip_service.add_spot(trip.id, spot.id)
 

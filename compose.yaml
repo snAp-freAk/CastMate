@@ -1,4 +1,3 @@
-
 services:
   dev:
     build:
@@ -9,14 +8,17 @@ services:
 
     volumes:
       - .:/app
+      - ./data:/root/.local/share/CastMate
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - /mnt/wslg:/mnt/wslg:rw
 
     environment:
       DISPLAY: ${DISPLAY}
-      QT_QPA_PLATFORM: xcb
+      WAYLAND_DISPLAY: wayland-0
+      XDG_RUNTIME_DIR: /mnt/wslg/runtime-dir
+      QT_QPA_PLATFORM: wayland
 
     stdin_open: true
     tty: true
 
     command: sleep infinity
-

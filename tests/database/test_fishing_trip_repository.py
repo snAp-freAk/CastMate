@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import date, time
 
 import pytest
 from sqlalchemy.orm import Session
@@ -12,13 +12,14 @@ from castmate.database.repositories import (
 
 def create_trip(
     session: Session,
-    started_at: datetime | None = None,
+    fishing_date: date | None = None,
     name: str | None = "Morning session",
 ) -> FishingTrip:
     repository = FishingTripRepository(session)
     return repository.create(
         name=name,
-        started_at=started_at or datetime(2026, 6, 15, 6, 0, tzinfo=UTC),
+        fishing_date=fishing_date or date(2026, 6, 15),
+        start_time=time(6, 0),
     )
 
 
@@ -29,19 +30,36 @@ def create_spot(session: Session, name: str = "Lake North") -> FishingSpot:
 
 def test_create_trip(db_session: Session) -> None:
     repository = FishingTripRepository(db_session)
-    started_at = datetime(2026, 6, 15, 6, 0, tzinfo=UTC)
+    fishing_date = date(2026, 6, 15)
+    start_time = time(6, 0)
+    end_time = time(12, 0)
 
     trip = repository.create(
         name="Morning session",
-        started_at=started_at,
+        fishing_date=fishing_date,
+        start_time=start_time,
+        end_time=end_time,
         notes="Caught a few fish.",
     )
 
     assert trip.id is not None
     assert trip.name == "Morning session"
-    assert trip.started_at == started_at
+    assert trip.fishing_date == fishing_date
+    assert trip.start_time == start_time
+    assert trip.end_time == end_time
     assert trip.notes == "Caught a few fish."
-    assert trip.ended_at is None
+
+
+def test_create_trip_without_optional_times(db_session: Session) -> None:
+    repository = FishingTripRepository(db_session)
+
+    trip = repository.create(
+        name="Afternoon session",
+        fishing_date=date(2026, 6, 15),
+    )
+
+    assert trip.start_time is None
+    assert trip.end_time is None
 
 
 def test_get_trip_by_id(db_session: Session) -> None:
@@ -68,12 +86,12 @@ def test_get_all_trips_newest_first(db_session: Session) -> None:
 
     older_trip = create_trip(
         db_session,
-        datetime(2026, 6, 14, 6, 0, tzinfo=UTC),
+        date(2026, 6, 14),
         "Older trip",
     )
     newer_trip = create_trip(
         db_session,
-        datetime(2026, 6, 15, 6, 0, tzinfo=UTC),
+        date(2026, 6, 15),
         "Newer trip",
     )
 
@@ -89,17 +107,23 @@ def test_update_trip(db_session: Session) -> None:
     repository = FishingTripRepository(db_session)
     trip = create_trip(db_session)
 
-    new_end_time = datetime(2026, 6, 15, 12, 0, tzinfo=UTC)
+    new_date = date(2026, 6, 16)
+    new_start_time = time(7, 0)
+    new_end_time = time(13, 0)
 
     repository.update(
         trip,
         name="Afternoon session",
-        ended_at=new_end_time,
+        fishing_date=new_date,
+        start_time=new_start_time,
+        end_time=new_end_time,
         notes="Updated notes.",
     )
 
     assert trip.name == "Afternoon session"
-    assert trip.ended_at == new_end_time
+    assert trip.fishing_date == new_date
+    assert trip.start_time == new_start_time
+    assert trip.end_time == new_end_time
     assert trip.notes == "Updated notes."
 
 
@@ -117,7 +141,6 @@ def test_delete_trip(db_session: Session) -> None:
     spot = create_spot(db_session)
 
     repository.add_spot(trip.id, spot.id)
-
     repository.delete(trip)
 
     assert repository.get_by_id(trip.id) is None
@@ -283,7 +306,8 @@ def test_rollback_trip_creation(db_session: Session) -> None:
 
     trip = repository.create(
         name="Temporary trip",
-        started_at=datetime(2026, 6, 15, 6, 0, tzinfo=UTC),
+        fishing_date=date(2026, 6, 15),
+        start_time=time(6, 0),
     )
     trip_id = trip.id
 

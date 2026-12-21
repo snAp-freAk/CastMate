@@ -1,4 +1,3 @@
-
 FROM python:3.14-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -10,7 +9,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Qt libraries required by PyQt6 and its X11 platform plugin.
+# Qt libraries required by PyQt6 and its X11 and Wayland platform plugins.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libdbus-1-3 \
     libegl1 \
@@ -19,6 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libglib2.0-0 \
     libice6 \
     libsm6 \
+    libwayland-cursor0 \
     libx11-6 \
     libx11-xcb1 \
     libxcb-cursor0 \

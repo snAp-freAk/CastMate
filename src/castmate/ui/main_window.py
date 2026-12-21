@@ -7,12 +7,14 @@ from PyQt6.QtWidgets import (
 )
 
 from castmate.database.connection import SessionLocal
+from castmate.services.body_of_water import BodyOfWaterService
 from castmate.services.fishing_catch import FishingCatchService
 from castmate.services.fishing_spot import FishingSpotService
 from castmate.services.fishing_trip import FishingTripService
 from castmate.ui.pages.catches.catches_page import CatchesPage
 from castmate.ui.pages.home.home_page import HomePage
 from castmate.ui.pages.placeholder_page import PlaceholderPage
+from castmate.ui.pages.spots.spots_page import SpotsPage
 from castmate.ui.pages.trips.trips_page import TripsPage
 from castmate.ui.widgets.sidebar import Sidebar
 from castmate.ui.widgets.topbar import Topbar
@@ -84,9 +86,11 @@ class MainWindow(QMainWindow):
                 ),
             ),
         }
+
         self.catch_service = FishingCatchService(SessionLocal)
         self.trip_service = FishingTripService(SessionLocal)
         self.spot_service = FishingSpotService(SessionLocal)
+        self.body_of_water_service = BodyOfWaterService(SessionLocal)
 
         self._setup_ui()
         self._setup_pages()
@@ -122,13 +126,14 @@ class MainWindow(QMainWindow):
     def _setup_pages(self) -> None:
         page_widgets = {
             "home": HomePage(),
-            "spots": PlaceholderPage(
-                "Fishing Spots",
-                "Your saved fishing locations will appear here.",
+            "spots": SpotsPage(
+                self.spot_service,
+                self.body_of_water_service,
             ),
             "trips": TripsPage(
                 self.trip_service,
                 self.spot_service,
+                self.body_of_water_service,
             ),
             "catches": CatchesPage(self.catch_service),
             "equipment": PlaceholderPage(

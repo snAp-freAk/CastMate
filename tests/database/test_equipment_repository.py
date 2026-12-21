@@ -1,4 +1,4 @@
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time
 
 import pytest
 from sqlalchemy.orm import Session
@@ -341,7 +341,8 @@ def test_delete_equipment_with_catch_history_is_rejected(
     spot_repository = FishingSpotRepository(db_session)
 
     trip = trip_repository.create(
-        started_at=datetime(2026, 6, 15, 6, 0, tzinfo=UTC),
+        fishing_date=date(2026, 6, 15),
+        start_time=time(6, 0),
     )
     spot = spot_repository.create(name="Test Lake")
     trip_repository.add_spot(trip.id, spot.id)

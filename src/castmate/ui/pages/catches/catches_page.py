@@ -141,7 +141,6 @@ class CatchesPage(QWidget):
 
         self.log_catch_button = QPushButton("+ Log catch")
         self.log_catch_button.setObjectName("PrimaryButton")
-        self.log_catch_button.setCursor(Qt.CursorShape.PointingHandCursor)
         toolbar.addWidget(
             self.log_catch_button,
             alignment=Qt.AlignmentFlag.AlignBottom,

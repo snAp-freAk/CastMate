@@ -286,3 +286,106 @@ QFrame#CatchesEmptyState {
     border: 1px solid $dark_7;
     border-radius: 10px;
 }
+
+/* Trips page */
+
+QWidget#TripsContent {
+    background-color: transparent;
+}
+
+QFrame#TripCard {
+    background-color: $dark_8;
+    border: 1px solid $dark_7;
+    border-radius: 12px;
+}
+
+QFrame#TripCard:hover {
+    border: 1px solid $highlight;
+}
+
+QLabel#TripDate {
+    background-color: transparent;
+    color: $highlight;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+QLabel#TripTitle {
+    background-color: transparent;
+    color: white;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+QFrame#TripSeparator {
+    background-color: $dark_7;
+    border: none;
+    max-height: 1px;
+}
+
+QWidget#TripDetail {
+    background-color: transparent;
+}
+
+QLabel#TripDetailHeading {
+    background-color: transparent;
+    color: $dark_5;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+QLabel#TripTime {
+    background-color: transparent;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+QLabel#TripSpots {
+    background-color: transparent;
+    color: $highlight_2;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+QFrame#TripNotesContainer {
+    background-color: $dark_7;
+    border: none;
+    border-radius: 8px;
+}
+
+QLabel#TripNotesHeading {
+    background-color: transparent;
+    color: $dark_5;
+    font-size: 9px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+QLabel#TripNotes {
+    background-color: transparent;
+    color: #d4d4d8;
+    font-size: 13px;
+}
+
+QFrame#TripsEmptyState {
+    background-color: $dark_8;
+    border: 1px solid $dark_7;
+    border-radius: 12px;
+}
+
+/* Trip sections */
+
+QWidget#TripSection {
+    background-color: transparent;
+}
+
+QLabel#TripGroupTitle {
+    background-color: transparent;
+    color: white;
+    font-size: 19px;
+    font-weight: bold;
+    padding-bottom: 2px;
+}

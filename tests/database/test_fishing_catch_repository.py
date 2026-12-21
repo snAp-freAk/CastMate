@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, time
 
 import pytest
 from sqlalchemy.exc import IntegrityError
@@ -29,9 +29,9 @@ def create_trip_with_spot(
 
     trip = trip_repository.create(
         name="Morning session",
-        started_at=datetime(2026, 6, 15, 6, 0, tzinfo=UTC),
+        fishing_date=date(2026, 6, 15),
+        start_time=time(6, 0),
     )
-
     spot = spot_repository.create(name="Lake North")
 
     trip_repository.add_spot(trip.id, spot.id)

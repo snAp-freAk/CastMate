@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, time
 
 import pytest
 
@@ -17,7 +17,8 @@ def catch_context(db_session_factory):
 
     spot = spot_service.create(name="Test Lake")
     trip = trip_service.create(
-        started_at=datetime(2026, 6, 1, 8, 0, tzinfo=UTC),
+        fishing_date=date(2026, 6, 1),
+        start_time=time(8, 0),
     )
 
     trip_service.add_spot(
@@ -191,7 +192,8 @@ def test_get_by_trip(db_session_factory, catch_context):
 
     other_spot = spot_service.create(name="Other Lake")
     other_trip = trip_service.create(
-        started_at=datetime(2026, 6, 2, 8, 0, tzinfo=UTC),
+        fishing_date=date(2026, 6, 2),
+        start_time=time(8, 0),
     )
     trip_service.add_spot(other_trip.id, other_spot.id)
 
@@ -222,7 +224,8 @@ def test_get_by_spot(db_session_factory, catch_context):
 
     other_spot = spot_service.create(name="Other Lake")
     other_trip = trip_service.create(
-        started_at=datetime(2026, 6, 2, 8, 0, tzinfo=UTC),
+        fishing_date=date(2026, 6, 2),
+        start_time=time(8, 0),
     )
     trip_service.add_spot(other_trip.id, other_spot.id)
 
