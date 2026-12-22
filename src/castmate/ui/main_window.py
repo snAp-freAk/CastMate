@@ -8,6 +8,7 @@ from PyQt6.QtWidgets import (
 
 from castmate.database.connection import SessionLocal
 from castmate.services.body_of_water import BodyOfWaterService
+from castmate.services.equipment import EquipmentService
 from castmate.services.fishing_catch import FishingCatchService
 from castmate.services.fishing_spot import FishingSpotService
 from castmate.services.fishing_trip import FishingTripService
@@ -91,6 +92,7 @@ class MainWindow(QMainWindow):
         self.trip_service = FishingTripService(SessionLocal)
         self.spot_service = FishingSpotService(SessionLocal)
         self.body_of_water_service = BodyOfWaterService(SessionLocal)
+        self.equipment_service = EquipmentService(SessionLocal)
 
         self._setup_ui()
         self._setup_pages()
@@ -135,7 +137,11 @@ class MainWindow(QMainWindow):
                 self.spot_service,
                 self.body_of_water_service,
             ),
-            "catches": CatchesPage(self.catch_service),
+            "catches": CatchesPage(
+                self.catch_service,
+                self.trip_service,
+                self.equipment_service,
+            ),
             "equipment": PlaceholderPage(
                 "Equipment",
                 "Your fishing equipment will appear here.",

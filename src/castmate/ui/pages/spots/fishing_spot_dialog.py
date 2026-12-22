@@ -13,26 +13,29 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from castmate.database.models import FishingSpot
 from castmate.services.body_of_water import BodyOfWaterService
 from castmate.services.fishing_spot import FishingSpotService
 
 
 class FishingSpotDialog(QDialog):
-    WATER_TYPES = ["Lake", "Pond", "River", "Stream"]
+    WATER_TYPES = ["Lake", "Pond", "River", "Stream", "Canal", "Comercial"]
 
     def __init__(
         self,
         spot_service: FishingSpotService,
         body_of_water_service: BodyOfWaterService,
         parent=None,
+        spot: FishingSpot | None = None,
     ) -> None:
         super().__init__(parent)
 
         self.spot_service = spot_service
         self.body_of_water_service = body_of_water_service
+        self.spot = spot
         self.created_spot_id: int | None = None
 
-        self.setWindowTitle("Add fishing spot")
+        self.setWindowTitle("Edit fishing spot" if spot else "Add fishing spot")
         self.setMinimumWidth(460)
 
         layout = QVBoxLayout(self)
@@ -91,7 +94,30 @@ class FishingSpotDialog(QDialog):
 
         layout.addWidget(buttons)
 
-        self._load_bodies_of_water()
+        self._populate_fields()
+
+    def _populate_fields(self) -> None:
+        if self.spot is None:
+            self._load_bodies_of_water()
+            return
+
+        self.name_input.setText(self.spot.name)
+
+        if self.spot.water_type:
+            index = self.water_type_input.findText(self.spot.water_type.capitalize())
+            if index >= 0:
+                self.water_type_input.setCurrentIndex(index)
+
+        if self.spot.latitude is not None:
+            self.latitude_input.setText(str(self.spot.latitude))
+
+        if self.spot.longitude is not None:
+            self.longitude_input.setText(str(self.spot.longitude))
+
+        if self.spot.description:
+            self.notes_input.setPlainText(self.spot.description)
+
+        self._load_bodies_of_water(self.spot.body_of_water_id)
 
     def _load_bodies_of_water(
         self,
@@ -199,18 +225,30 @@ class FishingSpotDialog(QDialog):
             )
             return
 
+        changes = {
+            "name": name,
+            "description": self.notes_input.toPlainText().strip() or None,
+            "latitude": latitude,
+            "longitude": longitude,
+            "water_type": self.water_type_input.currentText().lower(),
+            "body_of_water_id": self.body_of_water_input.currentData(),
+        }
+
         try:
-            spot = self.spot_service.create(
-                name=name,
-                description=self.notes_input.toPlainText().strip() or None,
-                latitude=latitude,
-                longitude=longitude,
-                water_type=self.water_type_input.currentText().lower(),
-                body_of_water_id=self.body_of_water_input.currentData(),
-            )
+            if self.spot is not None:
+                saved_spot = self.spot_service.update(
+                    self.spot.id,
+                    **changes,
+                )
+            else:
+                saved_spot = self.spot_service.create(**changes)
         except ValueError as error:
-            QMessageBox.warning(self, "Could not save spot", str(error))
+            QMessageBox.warning(
+                self,
+                "Could not save spot",
+                str(error),
+            )
             return
 
-        self.created_spot_id = spot.id
+        self.created_spot_id = saved_spot.id
         self.accept()

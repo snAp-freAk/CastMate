@@ -389,3 +389,46 @@ QLabel#TripGroupTitle {
     font-weight: bold;
     padding-bottom: 2px;
 }
+
+QFrame#SpotCard {
+    background-color: $dark_8;
+    border: 1px solid $dark_7;
+    border-radius: 10px;
+}
+QFrame#SpotCard:hover {
+    border: 1px solid $highlight;
+}
+QFrame#SpotCard[selected="true"] {
+    border: 2px solid $highlight;
+    background-color: $dark_8;
+}
+QFrame#SpotCard QLabel {
+    background-color: transparent;
+    border: none;
+}
+QPushButton#SpotActionButton {
+    background-color: #3f3f46;
+    color: #d4d4d8;
+    border: none;
+    border-radius: 5px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: bold;
+}
+QPushButton#SpotActionButton:hover {
+    background-color: #52525b;
+    color: white;
+}
+QPushButton#SpotDeleteButton {
+    background-color: transparent;
+    color: #a1a1aa;
+    border: 1px solid #52525b;
+    border-radius: 5px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: bold;
+}
+QPushButton#SpotDeleteButton:hover {
+    color: #f87171;
+    border-color: #f87171;
+}

@@ -440,6 +440,46 @@ files = [
 ]
 
 [[package]]
+name = "pyqt6-webengine"
+version = "6.140.1"
+description = "Python bindings for the Qt WebEngine framework"
+optional = false
+python-versions = ">=3.10"
+groups = ["main"]
+files = [
+    {file = "pyqt6_webengine-6.140.1-cp310-abi3-macosx_14_0_universal2.whl", hash = "sha256:0fa8633bb373d4606a9c39a036749542d33f81b156e6e3ad9ab5e86641985391"},
+    {file = "pyqt6_webengine-6.140.1-cp310-abi3-manylinux_2_34_x86_64.whl", hash = "sha256:016e6f2831923ffd7cdef3f3ccffaecc6dd3077a5eab7a8f1751ec968102d747"},
+    {file = "pyqt6_webengine-6.140.1-cp310-abi3-manylinux_2_39_aarch64.whl", hash = "sha256:9836d982a2178f7c0ec604290a78f2de5ab1712108fcc4afa3ca9db95484856a"},
+    {file = "pyqt6_webengine-6.140.1-cp310-abi3-win_amd64.whl", hash = "sha256:48aba612359aebb73dd0e03540e8db9d16eedd10b4449c7e1a010337f552f7ac"},
+    {file = "pyqt6_webengine-6.140.1-cp310-abi3-win_arm64.whl", hash = "sha256:411ea16bf1d7f59bb085d4ab7b0af3e4f8e51a24af13da0be4cb2c93d9e9930d"},
+    {file = "pyqt6_webengine-6.140.1.tar.gz", hash = "sha256:7e8b228d2f35806b50135b8fdc7572f3deea09263d2fe878d2fcae8c47c30f72"},
+]
+
+[package.dependencies]
+PyQt6 = ">=6.12.0"
+PyQt6-sip = ">=13.13,<14"
+PyQt6-WebEngine-Qt6 = ">=6.140.0,<6.141.0"
+
+[[package]]
+name = "pyqt6-webengine-qt6"
+version = "6.140.1"
+description = "The subset of a Qt installation needed by PyQt6-WebEngine"
+optional = false
+python-versions = "*"
+groups = ["main"]
+files = [
+    {file = "pyqt6_webengine_qt6-6.140.1-py3-none-macosx_10_14_x86_64.whl", hash = "sha256:7ae0b2cd43383b6dbc54b71a8d7c372a17a9961582918d96f0e7c32acbc4a225"},
+    {file = "pyqt6_webengine_qt6-6.140.1-py3-none-macosx_11_0_arm64.whl", hash = "sha256:f76855c77feabeda7f520de05ec71dbc73786f4e347599296519d9683f4bd29f"},
+    {file = "pyqt6_webengine_qt6-6.140.1-py3-none-manylinux_2_34_x86_64.whl", hash = "sha256:1f230d82b0ea28abbc3fd698453d95723e697fdce2e69d5b959bb0eb9ceb451c"},
+    {file = "pyqt6_webengine_qt6-6.140.1-py3-none-manylinux_2_39_aarch64.whl", hash = "sha256:b0708908a3f9374ead780eafaa7caf320e4ed58c13d9ea9776246e52104212d7"},
+    {file = "pyqt6_webengine_qt6-6.140.1-py3-none-win_amd64.whl", hash = "sha256:b966b3073b7bfc5af5c0ba4dfe7723207683b0d6bff8a256a267da79bd64a61e"},
+    {file = "pyqt6_webengine_qt6-6.140.1-py3-none-win_arm64.whl", hash = "sha256:71b2bddf64414c36b8c59dde8fd93d226e1a404c88e4bd1bd8a9fb0fbe4b0449"},
+]
+
+[package.dependencies]
+PyQt6-Qt6 = ">=6.12.1"
+
+[[package]]
 name = "pytest"
 version = "8.4.2"
 description = "pytest: simple powerful testing with Python"
@@ -790,4 +830,4 @@ python-discovery = ">=1.6.1"
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14,<3.15"
-content-hash = "b412205a68e57878d70716318299ef748092118c113c3b2a65aabe80601c1ee6"
+content-hash = "349815d92267ae2200f2824b3397f2766a4c0599e7a705274c926b3159155a1d"
