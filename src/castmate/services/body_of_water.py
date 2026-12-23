@@ -1,4 +1,3 @@
-
 from sqlalchemy.orm import Session, sessionmaker
 
 from castmate.database.models import BodyOfWater

@@ -1,4 +1,4 @@
-
+import qtawesome as qta
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QDialog,
@@ -13,7 +13,6 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-import qtawesome as qta
 
 from castmate.services.body_of_water import BodyOfWaterService
 from castmate.services.fishing_spot import FishingSpotService
@@ -145,9 +144,7 @@ class TripsPage(QWidget):
         sorted_groups = sorted(
             groups.items(),
             key=lambda item: (
-                item[1]["name"].casefold()
-                if item[0] is not None
-                else "\uffff"
+                item[1]["name"].casefold() if item[0] is not None else "\uffff"
             ),
         )
 
@@ -220,9 +217,7 @@ class TripsPage(QWidget):
         card_layout.setContentsMargins(18, 16, 18, 16)
         card_layout.setSpacing(12)
 
-        date_label = QLabel(
-            trip.fishing_date.strftime("%d %b %Y").upper()
-        )
+        date_label = QLabel(trip.fishing_date.strftime("%d %b %Y").upper())
         date_label.setObjectName("TripDate")
         card_layout.addWidget(date_label)
 
@@ -243,11 +238,7 @@ class TripsPage(QWidget):
                 if trip.start_time is not None
                 else "—"
             )
-            end = (
-                trip.end_time.strftime("%H:%M")
-                if trip.end_time is not None
-                else "—"
-            )
+            end = trip.end_time.strftime("%H:%M") if trip.end_time is not None else "—"
 
             card_layout.addWidget(
                 self._create_detail(
@@ -263,11 +254,7 @@ class TripsPage(QWidget):
             if link.fishing_spot is not None
         ]
 
-        spot_text = (
-            ", ".join(spot_names)
-            if spot_names
-            else "No spots assigned"
-        )
+        spot_text = ", ".join(spot_names) if spot_names else "No spots assigned"
 
         spot_detail = self._create_detail(
             "FISHING SPOTS",
@@ -275,9 +262,7 @@ class TripsPage(QWidget):
             "TripSpots",
         )
 
-        spot_value_layout = spot_detail.findChild(
-            QVBoxLayout
-        )
+        spot_value_layout = spot_detail.findChild(QVBoxLayout)
 
         if spot_names and spot_value_layout is not None:
             value_label = spot_value_layout.itemAt(1).widget()

@@ -1,7 +1,8 @@
+
 import json
 
 import qtawesome as qta
-from PyQt6.QtCore import Qt, QUrl, QSize
+from PyQt6.QtCore import Qt, QUrl
 from PyQt6.QtGui import QShowEvent
 from PyQt6.QtWebEngineCore import QWebEnginePage
 from PyQt6.QtWebEngineWidgets import QWebEngineView
@@ -84,7 +85,7 @@ class SpotsPage(QWidget):
         "river": "fa5s.water",
         "stream": "mdi.approximately-equal",
         "canal": "fa5s.bacon",
-        "comercial": "fa5s.hand-holding-water"
+        "comercial": "fa5s.hand-holding-water",
     }
 
     def __init__(
@@ -102,6 +103,7 @@ class SpotsPage(QWidget):
         self.spot_cards: dict[int, SpotCard] = {}
         self.selected_spot_id: int | None = None
         self.map_ready = False
+        self.empty_state: QFrame | None = None
 
         self._setup_ui()
 
@@ -139,7 +141,7 @@ class SpotsPage(QWidget):
         self.scroll_area.setVerticalScrollBarPolicy(
             Qt.ScrollBarPolicy.ScrollBarAlwaysOff
         )
-    
+
         self.spots_container = QWidget()
         self.spots_container.setObjectName("SpotsContent")
 
@@ -188,7 +190,6 @@ class SpotsPage(QWidget):
             letter-spacing: 1.5px;
             """
         )
-
 
         map_icon = QLabel()
         map_icon.setPixmap(
@@ -261,7 +262,7 @@ class SpotsPage(QWidget):
     def _create_spot_card(self, spot) -> SpotCard:
         card = SpotCard(spot.id, self._select_spot)
         card.setMinimumWidth(self.MIN_CARD_WIDTH)
-    
+
         layout = QVBoxLayout(card)
         layout.setContentsMargins(14, 13, 14, 12)
         layout.setSpacing(9)
@@ -302,7 +303,9 @@ class SpotsPage(QWidget):
 
         body_label = QLabel(body_name)
         body_label.setWordWrap(True)
-        body_label.setStyleSheet("color: #1786e2; font-size: 12px; font-weight: bold;")
+        body_label.setStyleSheet(
+            "color: #1786e2; font-size: 12px; font-weight: bold;"
+        )
 
         spot_name = QLabel(spot.name)
         spot_name.setWordWrap(True)
@@ -377,7 +380,6 @@ class SpotsPage(QWidget):
         edit_button = QPushButton("")
         edit_button.setObjectName("SpotActionButton")
         edit_button.setIcon(qta.icon("ri.edit-2-fill", color="#1786e2"))
-        # edit_button.setIconSize(QSize(10, 10))
         edit_button.clicked.connect(
             lambda checked=False, current_spot=spot: (
                 self._open_edit_spot_dialog(current_spot)
@@ -387,9 +389,8 @@ class SpotsPage(QWidget):
         delete_button = QPushButton()
         delete_button.setObjectName("SpotDeleteButton")
         delete_button.setIcon(qta.icon("mdi.delete-empty", color="#f87171"))
-        # delete_button.setIconSize(QSize(10, 10))
         delete_button.clicked.connect(
-            lambda checked=False, spot_id=spot.id: (self._delete_spot(spot_id))
+            lambda checked=False, spot_id=spot.id: self._delete_spot(spot_id)
         )
 
         actions.addWidget(edit_button)
@@ -406,14 +407,32 @@ class SpotsPage(QWidget):
         return card
 
     def _clear_spot_grid(self) -> None:
+        """
+        Remove all existing widgets from the grid.
+
+        Widgets are hidden and detached immediately before being scheduled
+        for deletion. This prevents an old empty-state frame from remaining
+        visible while the grid is repopulated.
+        """
         while self.spots_layout.count():
             item = self.spots_layout.takeAt(0)
+            widget = item.widget()
 
-            if widget := item.widget():
-                widget.deleteLater()
+            if widget is None:
+                continue
+
+            widget.hide()
+            widget.setParent(None)
+            widget.deleteLater()
+
+        self.empty_state = None
 
     def _reflow_spot_grid(self) -> None:
         if not hasattr(self, "scroll_area"):
+            return
+
+        # Don't touch the layout while the empty state is displayed.
+        if not self.spot_cards:
             return
 
         available_width = self.scroll_area.viewport().width()
@@ -428,12 +447,17 @@ class SpotsPage(QWidget):
         )
 
         while self.spots_layout.count():
-            self.spots_layout.takeAt(0)
+            item = self.spots_layout.takeAt(0)
+            widget = item.widget()
+
+            if widget is not None:
+                widget.hide()
 
         for index, card in enumerate(self.spot_cards.values()):
             row = index // columns
             column = index % columns
             self.spots_layout.addWidget(card, row, column)
+            card.show()
 
         for column in range(self.MAX_COLUMNS):
             self.spots_layout.setColumnStretch(
@@ -442,7 +466,10 @@ class SpotsPage(QWidget):
             )
 
     def _show_empty_state(self) -> None:
-        empty_state = QFrame()
+        if self.empty_state is not None:
+            return
+
+        empty_state = QFrame(self.spots_container)
         empty_state.setObjectName("SpotsEmptyState")
         empty_state.setStyleSheet(
             """
@@ -457,6 +484,8 @@ class SpotsPage(QWidget):
             }
             """
         )
+
+        self.empty_state = empty_state
 
         empty_layout = QVBoxLayout(empty_state)
         empty_layout.setContentsMargins(20, 40, 20, 40)
@@ -488,6 +517,19 @@ class SpotsPage(QWidget):
         empty_layout.addWidget(description)
 
         self.spots_layout.addWidget(empty_state, 0, 0, 1, 1)
+        empty_state.show()
+
+    def _remove_empty_state(self) -> None:
+        if self.empty_state is None:
+            return
+
+        empty_state = self.empty_state
+        self.empty_state = None
+
+        self.spots_layout.removeWidget(empty_state)
+        empty_state.hide()
+        empty_state.setParent(None)
+        empty_state.deleteLater()
 
     def _select_spot(self, spot_id: int) -> None:
         self.selected_spot_id = spot_id
@@ -519,7 +561,11 @@ class SpotsPage(QWidget):
                 "lat": spot.latitude,
                 "lng": spot.longitude,
                 "name": spot.name,
-                "body": (spot.body_of_water.name if spot.body_of_water else spot.name),
+                "body": (
+                    spot.body_of_water.name
+                    if spot.body_of_water
+                    else spot.name
+                ),
             }
             for spot in self.spots
             if spot.latitude is not None and spot.longitude is not None

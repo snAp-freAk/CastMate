@@ -4,7 +4,7 @@ from datetime import datetime
 from pathlib import Path
 
 import qtawesome as qta
-from PyQt6.QtCore import Qt, QRect
+from PyQt6.QtCore import QRect, Qt
 from PyQt6.QtGui import QPainter, QPainterPath, QPixmap
 from PyQt6.QtWidgets import (
     QComboBox,
