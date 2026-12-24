@@ -1,4 +1,4 @@
-from PyQt6.QtCore import QDate, QTime
+from PyQt6.QtCore import QDate, QTime, QSize
 from PyQt6.QtWidgets import (
     QComboBox,
     QDateEdit,
@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+import qtawesome as qta
 from castmate.services.body_of_water import BodyOfWaterService
 from castmate.services.fishing_spot import FishingSpotService
 from castmate.ui.pages.spots.fishing_spot_dialog import FishingSpotDialog
@@ -28,6 +29,8 @@ class StartTripDialog(QDialog):
     ) -> None:
         super().__init__(parent)
 
+        self.setObjectName("FishingSpotDialog")
+
         self.spot_service = spot_service
         self.body_of_water_service = body_of_water_service
         self.selected_spot_id: int | None = None
@@ -36,6 +39,8 @@ class StartTripDialog(QDialog):
         self.setMinimumWidth(440)
 
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(18)
         form = QFormLayout()
         form.setSpacing(12)
 
@@ -63,7 +68,10 @@ class StartTripDialog(QDialog):
         spot_layout.setContentsMargins(0, 0, 0, 0)
         spot_layout.setSpacing(8)
 
-        self.add_spot_button = QPushButton("+ Add a spot")
+        self.add_spot_button = QPushButton()
+        self.add_spot_button.setIcon(qta.icon("mdi.map-marker-plus", color="#1786e2"))
+        self.add_spot_button.setIconSize(QSize(26, 26))
+        self.add_spot_button.setFixedSize(38, 38)
         self.add_spot_button.clicked.connect(self._open_add_spot_dialog)
 
         spot_layout.addWidget(self.spot_input, stretch=1)

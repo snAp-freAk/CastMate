@@ -13,13 +13,16 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from PyQt6.QtCore import QSize
+
+import qtawesome as qta
 from castmate.database.models import FishingSpot
 from castmate.services.body_of_water import BodyOfWaterService
 from castmate.services.fishing_spot import FishingSpotService
 
 
 class FishingSpotDialog(QDialog):
-    WATER_TYPES = ["Lake", "Pond", "River", "Stream", "Canal", "Comercial"]
+    WATER_TYPES = ["River", "Lake", "Pond", "Stream", "Canal", "Comercial"]
 
     def __init__(
         self,
@@ -30,6 +33,8 @@ class FishingSpotDialog(QDialog):
     ) -> None:
         super().__init__(parent)
 
+        self.setObjectName("FishingSpotDialog")
+
         self.spot_service = spot_service
         self.body_of_water_service = body_of_water_service
         self.spot = spot
@@ -39,6 +44,8 @@ class FishingSpotDialog(QDialog):
         self.setMinimumWidth(460)
 
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(18)
         form = QFormLayout()
         form.setSpacing(12)
 
@@ -57,20 +64,33 @@ class FishingSpotDialog(QDialog):
         body_of_water_layout.setContentsMargins(0, 0, 0, 0)
         body_of_water_layout.setSpacing(8)
 
-        self.add_body_of_water_button = QPushButton("+ Add body of water")
+        self.add_body_of_water_button = QPushButton()
+        self.add_body_of_water_button.setIcon(qta.icon("mdi.water-plus", color="#1786e2"))
+        self.add_body_of_water_button.setIconSize(QSize(26, 26))
+        self.add_body_of_water_button.setFixedSize(38, 38)
         self.add_body_of_water_button.clicked.connect(self._add_body_of_water)
+
+        self.remove_body_of_water_button = QPushButton()
+        self.remove_body_of_water_button.setIcon(qta.icon("mdi.water-remove", color="#f87171"))
+        self.remove_body_of_water_button.setIconSize(QSize(26, 26))
+        self.remove_body_of_water_button.setFixedSize(38, 38)   
+        self.remove_body_of_water_button.clicked.connect(self._remove_body_of_water)
 
         body_of_water_layout.addWidget(
             self.body_of_water_input,
             stretch=1,
         )
         body_of_water_layout.addWidget(self.add_body_of_water_button)
+        body_of_water_layout.addWidget(self.remove_body_of_water_button)
 
-        self.latitude_input = QLineEdit()
-        self.latitude_input.setPlaceholderText("Optional (-90 to 90)")
+        self.body_of_water_input.currentIndexChanged.connect(
+            lambda: self.remove_body_of_water_button.setEnabled(
+                self.body_of_water_input.currentData() is not None
+            )
+        )
 
-        self.longitude_input = QLineEdit()
-        self.longitude_input.setPlaceholderText("Optional (-180 to 180)")
+        self.coordinates_input = QLineEdit()
+        self.coordinates_input.setPlaceholderText("Example: 44.82015, 20.45527")
 
         self.notes_input = QTextEdit()
         self.notes_input.setPlaceholderText("Additional details...")
@@ -79,8 +99,7 @@ class FishingSpotDialog(QDialog):
         form.addRow("Spot name", self.name_input)
         form.addRow("Water type", self.water_type_input)
         form.addRow("Body of water", body_of_water_row)
-        form.addRow("Latitude", self.latitude_input)
-        form.addRow("Longitude", self.longitude_input)
+        form.addRow("Coordinates", self.coordinates_input)
         form.addRow("Notes", self.notes_input)
 
         layout.addLayout(form)
@@ -108,11 +127,8 @@ class FishingSpotDialog(QDialog):
             if index >= 0:
                 self.water_type_input.setCurrentIndex(index)
 
-        if self.spot.latitude is not None:
-            self.latitude_input.setText(str(self.spot.latitude))
-
-        if self.spot.longitude is not None:
-            self.longitude_input.setText(str(self.spot.longitude))
+        if (self.spot.latitude is not None) and (self.spot.longitude):
+            self.coordinates_input.setText(str(self.spot.latitude) + ", " + str(self.spot.longitude))
 
         if self.spot.description:
             self.notes_input.setPlainText(self.spot.description)
@@ -179,6 +195,43 @@ class FishingSpotDialog(QDialog):
 
         self._load_bodies_of_water(body.id)
 
+    def _remove_body_of_water(self) -> None:
+        body_id = self.body_of_water_input.currentData()
+
+        if body_id is None:
+            QMessageBox.warning(
+                self,
+                "No body of water selected",
+                "Please select a body of water to remove.",
+            )
+            return
+
+        body_name = self.body_of_water_input.currentText()
+
+        answer = QMessageBox.question(
+            self,
+            "Remove body of water",
+            f"Are you sure you want to remove '{body_name}'?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+
+        try:
+            self.body_of_water_service.delete(body_id)
+        except ValueError as error:
+            QMessageBox.warning(
+                self,
+                "Could not remove body of water",
+                str(error),
+            )
+            return
+
+        self._load_bodies_of_water()
+
+
     def _save_spot(self) -> None:
         name = self.name_input.text().strip()
 
@@ -191,14 +244,15 @@ class FishingSpotDialog(QDialog):
             return
 
         try:
+            latitude_str, longitude_str = tuple(self.coordinates_input.text().strip().split(", "))
             latitude = (
-                float(self.latitude_input.text())
-                if self.latitude_input.text().strip()
+                float(latitude_str)
+                if latitude_str
                 else None
             )
             longitude = (
-                float(self.longitude_input.text())
-                if self.longitude_input.text().strip()
+                float(longitude_str)
+                if longitude_str
                 else None
             )
         except ValueError:

@@ -38,12 +38,12 @@ class CatchCard(QFrame):
 
         self.setObjectName("CatchCard")
         self.setSizePolicy(
-            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Fixed,
             QSizePolicy.Policy.Fixed,
         )
-
+        
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(0, 0, 0, 14)
+        main_layout.setContentsMargins(10, 10, 10, 14)
         main_layout.setSpacing(8)
 
         layout = QVBoxLayout()
@@ -151,17 +151,18 @@ class CatchCard(QFrame):
             qta.icon(
                 "fa5s.map-marker-alt",
                 color="#73a548",
-            ).pixmap(13, 13)
+            ).pixmap(15, 15)
         )
         pin_icon.setStyleSheet("background: transparent; border: none;")
 
         spot = QLabel(spot_name)
-        spot.setObjectName("CatchSpot")
+        spot.setStyleSheet("background: transparent; color: #73a548")
         spot.setWordWrap(True)
 
         spot_row.addWidget(pin_icon)
         spot_row.addWidget(spot)
         spot_row.addStretch()
+
         layout.addLayout(spot_row)
 
         # Date

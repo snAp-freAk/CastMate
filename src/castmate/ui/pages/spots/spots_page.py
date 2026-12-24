@@ -73,6 +73,9 @@ class SpotsPage(QWidget):
     MIN_CARD_WIDTH = 210
     GRID_SPACING = 14
 
+    MAX_CARD_WIDTH = 360
+    MAX_CARD_HEIGHT = 170
+
     ACCENT = "#73a548"
     ACCENT_LIGHT = "#a3be78"
     DARK_7 = "#3f3f46"
@@ -261,7 +264,11 @@ class SpotsPage(QWidget):
 
     def _create_spot_card(self, spot) -> SpotCard:
         card = SpotCard(spot.id, self._select_spot)
-        card.setMinimumWidth(self.MIN_CARD_WIDTH)
+        # card.setMinimumWidth(self.MIN_CARD_WIDTH)
+        card.setFixedWidth(300)
+        card.setFixedHeight(170)
+        # card.setMaximumWidth(self.MAX_CARD_WIDTH)
+        # card.setMaximumHeight(self.MAX_CARD_HEIGHT)
 
         layout = QVBoxLayout(card)
         layout.setContentsMargins(14, 13, 14, 12)
@@ -388,7 +395,7 @@ class SpotsPage(QWidget):
 
         delete_button = QPushButton()
         delete_button.setObjectName("SpotDeleteButton")
-        delete_button.setIcon(qta.icon("mdi.delete-empty", color="#f87171"))
+        delete_button.setIcon(qta.icon("mdi6.map-marker-remove", color="#f87171"))
         delete_button.clicked.connect(
             lambda checked=False, spot_id=spot.id: self._delete_spot(spot_id)
         )
@@ -446,6 +453,7 @@ class SpotsPage(QWidget):
             ),
         )
 
+        # Clear existing layout items.
         while self.spots_layout.count():
             item = self.spots_layout.takeAt(0)
             widget = item.widget()
@@ -453,23 +461,42 @@ class SpotsPage(QWidget):
             if widget is not None:
                 widget.hide()
 
+        # Reset stretch factors.
+        for column in range(self.MAX_COLUMNS + 1):
+            self.spots_layout.setColumnStretch(column, 0)
+
+        for row in range(self.spots_layout.rowCount() + 1):
+            self.spots_layout.setRowStretch(row, 0)
+
+        # Reinsert cards.
         for index, card in enumerate(self.spot_cards.values()):
             row = index // columns
             column = index % columns
-            self.spots_layout.addWidget(card, row, column)
+
+            self.spots_layout.addWidget(
+                card,
+                row,
+                column,
+                alignment=Qt.AlignmentFlag.AlignLeft
+            )
             card.show()
 
-        for column in range(self.MAX_COLUMNS):
-            self.spots_layout.setColumnStretch(
-                column,
-                1 if column < columns else 0,
-            )
+        # Keep card columns grouped to the left.
+        self.spots_layout.setColumnStretch(columns, 1)
+
+        # Push cards toward the top.
+        rows = (len(self.spot_cards) + columns - 1) // columns
+        self.spots_layout.setRowStretch(rows, 1)
 
     def _show_empty_state(self) -> None:
         if self.empty_state is not None:
             return
 
         empty_state = QFrame(self.spots_container)
+        empty_state.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Expanding,
+        )
         empty_state.setObjectName("SpotsEmptyState")
         empty_state.setStyleSheet(
             """
@@ -512,11 +539,18 @@ class SpotsPage(QWidget):
         description.setAlignment(Qt.AlignmentFlag.AlignCenter)
         description.setStyleSheet("color: #a1a1aa; font-size: 12px;")
 
+        empty_layout.addStretch()
         empty_layout.addWidget(icon)
         empty_layout.addWidget(title)
         empty_layout.addWidget(description)
+        empty_layout.addStretch()
 
-        self.spots_layout.addWidget(empty_state, 0, 0, 1, 1)
+        for column in range(self.MAX_COLUMNS):
+            self.spots_layout.setColumnStretch(column, 1)
+
+        self.spots_layout.setRowStretch(0, 1)
+
+        self.spots_layout.addWidget(empty_state, 0, 0, 2, self.MAX_COLUMNS + 1)
         empty_state.show()
 
     def _remove_empty_state(self) -> None:

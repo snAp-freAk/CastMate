@@ -407,21 +407,18 @@ QFrame#SpotCard QLabel {
     border: none;
 }
 QPushButton#SpotActionButton {
-    background-color: #3f3f46;
-    color: #d4d4d8;
-    border: none;
+    background-color: transparent;
+    border: 1px solid #52525b;
     border-radius: 5px;
     padding: 5px 9px;
     font-size: 11px;
     font-weight: bold;
 }
 QPushButton#SpotActionButton:hover {
-    background-color: #52525b;
-    color: white;
+    border-color: $highlight;
 }
 QPushButton#SpotDeleteButton {
     background-color: transparent;
-    color: #a1a1aa;
     border: 1px solid #52525b;
     border-radius: 5px;
     padding: 5px 9px;
@@ -431,4 +428,78 @@ QPushButton#SpotDeleteButton {
 QPushButton#SpotDeleteButton:hover {
     color: #f87171;
     border-color: #f87171;
+}
+
+/* Fishing Spot Dialog */
+QDialog#FishingSpotDialog {
+    background-color: $dark_9;
+    color: #e4e4e7;
+}
+
+QDialog#FishingSpotDialog QLabel {
+    color: #a1a1aa;
+    font-size: 13px;
+}
+
+QDialog#FishingSpotDialog QTimeEdit,
+QDialog#FishingSpotDialog QDateEdit,
+QDialog#FishingSpotDialog QLineEdit,
+QDialog#FishingSpotDialog QComboBox,
+QDialog#FishingSpotDialog QTextEdit {
+    background-color: $dark_8;
+    color: #f4f4f5;
+    border: 1px solid #3f3f46;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 13px;
+}
+
+QDialog#FishingSpotDialog QTimeEdit:focus,
+QDialog#FishingSpotDialog QDateEdit:focus,
+QDialog#FishingSpotDialog QLineEdit:focus,
+QDialog#FishingSpotDialog QComboBox:focus,
+QDialog#FishingSpotDialog QTextEdit:focus {
+    border: 1px solid $highlight;
+}
+
+QDialog#FishingSpotDialog QComboBox::drop-down {
+    border: none;
+    width: 28px;
+}
+
+QDialog#FishingSpotDialog QComboBox QAbstractItemView {
+    background-color: $dark_9;
+    color: #f4f4f5;
+    border: 1px solid $dark_7;
+    selection-background-color: $highlight_2;
+    selection-color: #ffffff;
+}
+
+QDialog#FishingSpotDialog QPushButton {
+    background-color: $dark_9;
+    color: #e4e4e7;
+    border: 1px solid #3f3f46;
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+QDialog#FishingSpotDialog QPushButton:hover {
+    background-color: #3f3f46;
+    border-color: #52525b;
+}
+
+QDialog#FishingSpotDialog QPushButton:pressed {
+    background-color: #18181b;
+}
+
+QDialog#FishingSpotDialog QPushButton:disabled {
+    color: #52525b;
+    background-color: $dark_9;
+}
+
+QDialog#FishingSpotDialog QDialogButtonBox QPushButton {
+    min-width: 80px;
+    padding: 8px 14px;
 }

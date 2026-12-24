@@ -48,3 +48,10 @@ class BodyOfWaterService:
         with self.session_factory() as session:
             repository = BodyOfWaterRepository(session)
             return repository.get_all()
+
+    def delete(self, body_of_water_id: int) -> bool:
+        """Delete a body of water if it is not in use."""
+
+        with self.session_factory.begin() as session:
+            repository = BodyOfWaterRepository(session)
+            return repository.delete(body_of_water_id)

@@ -209,8 +209,8 @@ class TripsPage(QWidget):
         card = QFrame()
         card.setObjectName("TripCard")
         card.setSizePolicy(
-            QSizePolicy.Policy.Expanding,
-            QSizePolicy.Policy.Preferred,
+            QSizePolicy.Policy.Fixed,
+            QSizePolicy.Policy.Fixed,
         )
 
         card_layout = QVBoxLayout(card)

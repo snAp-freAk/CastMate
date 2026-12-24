@@ -98,7 +98,8 @@ class MainWindow(QMainWindow):
         self._setup_pages()
 
         self.sidebar.navigation_requested.connect(self.navigate_to)
-
+        
+        self.navigate_to("spots")
         self.navigate_to("home")
 
     def _setup_ui(self) -> None:
